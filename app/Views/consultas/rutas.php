@@ -1,42 +1,147 @@
-<h1>Rutas Disponibles</h1>
+<!DOCTYPE html>
+<html lang="es">
 
-<table border="1" cellpadding="8">
+<head>
 
-    <tr>
-        <th>Nombre</th>
-        <th>Tiempo Estimado</th>
-        <th>Acción</th>
-    </tr>
+    <meta charset="UTF-8">
 
-    <?php foreach($rutas as $ruta): ?>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
 
-        <tr>
+    <title>
+        Rutas Disponibles
+    </title>
 
-            <td>
-                <?= $ruta['nombre'] ?>
-            </td>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
-            <td>
-                <?= $ruta['tiempo_estimado'] ?>
-                minutos
-            </td>
+</head>
 
-            <td>
+<body class="bg-light">
 
-                <a href="/ruta-recorrido/<?= $ruta['id'] ?>">
-                    Ver Recorrido
-                </a>
+    <nav class="navbar navbar-dark bg-primary shadow">
 
-            </td>
+        <div class="container-fluid">
 
-        </tr>
+            <span class="navbar-brand">
 
-    <?php endforeach; ?>
+                🚏 Rutas Disponibles
 
-</table>
+            </span>
 
-<br>
+            <a
+                href="/"
+                class="btn btn-light">
 
-<a href="/">
-    Volver al Dashboard
-</a>
+                Dashboard
+
+            </a>
+
+        </div>
+
+    </nav>
+
+    <div class="container mt-4">
+
+        <div class="card shadow">
+
+            <div class="card-header bg-primary text-white">
+
+                Consulta de Rutas
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table
+                        class="table table-striped
+                               table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Ruta</th>
+
+                                <th>Tiempo Estimado</th>
+
+                                <th>Acción</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <?php foreach($rutas as $ruta): ?>
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+
+                                        <?= $ruta['nombre'] ?>
+
+                                    </strong>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="badge bg-info">
+
+                                        <?= $ruta['tiempo_estimado'] ?>
+                                        min
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <a
+                                        href="/ruta-recorrido/<?= $ruta['id'] ?>"
+                                        class="btn btn-primary btn-sm">
+
+                                        🗺️ Ver Recorrido
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mt-3">
+
+            <a
+                href="/"
+                class="btn btn-secondary">
+
+                ← Volver al Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

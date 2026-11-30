@@ -1,82 +1,263 @@
-<h1>Listado de Reportes</h1>
+<!DOCTYPE html>
+<html lang="es">
 
-<?php if(session()->getFlashdata('success')): ?>
+<head>
 
-    <p style="color:green;">
-        <?= session()->getFlashdata('success') ?>
-    </p>
+    <meta charset="UTF-8">
 
-<?php endif; ?>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
 
-<table border="1" cellpadding="8">
+    <title>
+        Gestión de Reportes
+    </title>
 
-    <tr>
-        <th>ID</th>
-        <th>Usuario</th>
-        <th>Estación</th>
-        <th>Tipo</th>
-        <th>Descripción</th>
-        <th>Estado</th>
-        <th>Cambiar Estado</th>
-    </tr>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
-    <?php foreach($reportes as $reporte): ?>
+</head>
 
-        <tr>
+<body class="bg-light">
 
-            <td><?= $reporte['id'] ?></td>
+    <nav class="navbar navbar-dark bg-primary shadow">
 
-            <td><?= $reporte['usuario_nombre'] ?></td>
+        <div class="container-fluid">
 
-            <td><?= $reporte['estacion_nombre'] ?></td>
+            <span class="navbar-brand">
 
-            <td><?= $reporte['tipo'] ?></td>
+                📋 Gestión de Reportes
 
-            <td><?= $reporte['descripcion'] ?></td>
+            </span>
 
-            <td><?= $reporte['estado'] ?></td>
+            <a
+                href="/"
+                class="btn btn-light">
 
-            <td>
+                Dashboard
 
-                <form
-                    action="/reportes/cambiar-estado/<?= $reporte['id'] ?>"
-                    method="post">
+            </a>
 
-                    <select name="estado">
+        </div>
 
-                        <option value="Pendiente"
-                            <?= ($reporte['estado'] == 'Pendiente') ? 'selected' : '' ?>>
-                            Pendiente
-                        </option>
+    </nav>
 
-                        <option value="En Proceso"
-                            <?= ($reporte['estado'] == 'En Proceso') ? 'selected' : '' ?>>
-                            En Proceso
-                        </option>
+    <div class="container mt-4">
 
-                        <option value="Resuelto"
-                            <?= ($reporte['estado'] == 'Resuelto') ? 'selected' : '' ?>>
-                            Resuelto
-                        </option>
+        <?php if(session()->getFlashdata('success')): ?>
 
-                    </select>
+            <div class="alert alert-success">
 
-                    <button type="submit">
-                        Actualizar
-                    </button>
+                <?= session()->getFlashdata('success') ?>
 
-                </form>
+            </div>
 
-            </td>
+        <?php endif; ?>
 
-        </tr>
+        <div class="card shadow">
 
-    <?php endforeach; ?>
+            <div class="card-header bg-primary text-white">
 
-</table>
+                Reportes Registrados
 
-<br>
+            </div>
 
-<a href="/">
-    Volver al Dashboard
-</a>
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table
+                        class="table table-striped
+                               table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>ID</th>
+
+                                <th>Usuario</th>
+
+                                <th>Estación</th>
+
+                                <th>Tipo</th>
+
+                                <th>Descripción</th>
+
+                                <th>Estado</th>
+
+                                <th>Cambiar Estado</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <?php foreach($reportes as $reporte): ?>
+
+                            <tr>
+
+                                <td>
+
+                                    <?= $reporte['id'] ?>
+
+                                </td>
+
+                                <td>
+
+                                    <?= $reporte['usuario_nombre'] ?>
+
+                                </td>
+
+                                <td>
+
+                                    <?= $reporte['estacion_nombre'] ?>
+
+                                </td>
+
+                                <td>
+
+                                    <?= $reporte['tipo'] ?>
+
+                                </td>
+
+                                <td>
+
+                                    <?= $reporte['descripcion'] ?>
+
+                                </td>
+
+                                <td>
+
+                                    <?php
+
+                                    switch($reporte['estado'])
+                                    {
+                                        case 'Pendiente':
+
+                                            echo '
+                                            <span class="badge bg-warning text-dark">
+
+                                                Pendiente
+
+                                            </span>';
+
+                                            break;
+
+                                        case 'En Proceso':
+
+                                            echo '
+                                            <span class="badge bg-info">
+
+                                                En Proceso
+
+                                            </span>';
+
+                                            break;
+
+                                        case 'Resuelto':
+
+                                            echo '
+                                            <span class="badge bg-success">
+
+                                                Resuelto
+
+                                            </span>';
+
+                                            break;
+
+                                        default:
+
+                                            echo $reporte['estado'];
+
+                                    }
+
+                                    ?>
+
+                                </td>
+
+                                <td>
+
+                                    <form
+                                        action="/reportes/cambiar-estado/<?= $reporte['id'] ?>"
+                                        method="post">
+
+                                        <div class="d-flex gap-2">
+
+                                            <select
+                                                name="estado"
+                                                class="form-select form-select-sm">
+
+                                                <option
+                                                    value="Pendiente"
+                                                    <?= ($reporte['estado'] == 'Pendiente') ? 'selected' : '' ?>>
+
+                                                    Pendiente
+
+                                                </option>
+
+                                                <option
+                                                    value="En Proceso"
+                                                    <?= ($reporte['estado'] == 'En Proceso') ? 'selected' : '' ?>>
+
+                                                    En Proceso
+
+                                                </option>
+
+                                                <option
+                                                    value="Resuelto"
+                                                    <?= ($reporte['estado'] == 'Resuelto') ? 'selected' : '' ?>>
+
+                                                    Resuelto
+
+                                                </option>
+
+                                            </select>
+
+                                            <button
+                                                type="submit"
+                                                class="btn btn-primary btn-sm">
+
+                                                Actualizar
+
+                                            </button>
+
+                                        </div>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mt-3">
+
+            <a
+                href="/"
+                class="btn btn-secondary">
+
+                ← Volver al Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

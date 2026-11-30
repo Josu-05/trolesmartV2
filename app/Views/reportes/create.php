@@ -1,88 +1,187 @@
-<h1>Nuevo Reporte</h1>
+<!DOCTYPE html>
+<html lang="es">
 
-<?php if(session()->getFlashdata('success')): ?>
+<head>
 
-    <p style="color:green;">
-        <?= session()->getFlashdata('success') ?>
-    </p>
+    <meta charset="UTF-8">
 
-<?php endif; ?>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
 
-<form action="/reportes/store" method="post">
+    <title>
+        Nuevo Reporte
+    </title>
 
-    <label>Estación</label>
-    <br>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
-    <select name="estacion_id" required>
+</head>
 
-        <?php foreach($estaciones as $estacion): ?>
+<body class="bg-light">
 
-            <option value="<?= $estacion['id'] ?>">
-                <?= $estacion['nombre'] ?>
-            </option>
+    <nav class="navbar navbar-dark bg-primary shadow">
 
-        <?php endforeach; ?>
+        <div class="container-fluid">
 
-    </select>
+            <span class="navbar-brand">
 
-    <br><br>
+                📢 Nuevo Reporte
 
-    <label>Tipo de Reporte</label>
-    <br>
+            </span>
 
-    <select name="tipo" required>
+            <a
+                href="/"
+                class="btn btn-light">
 
-        <option value="Congestión">
-            Congestión
-        </option>
+                Dashboard
 
-        <option value="Retraso">
-            Retraso
-        </option>
+            </a>
 
-        <option value="Daño en estación">
-            Daño en estación
-        </option>
+        </div>
 
-        <option value="Daño en unidad">
-            Daño en unidad
-        </option>
+    </nav>
 
-        <option value="Inseguridad">
-            Inseguridad
-        </option>
+    <div class="container mt-4">
 
-        <option value="Limpieza">
-            Limpieza
-        </option>
+        <?php if(session()->getFlashdata('success')): ?>
 
-        <option value="Otro">
-            Otro
-        </option>
+            <div class="alert alert-success">
 
-    </select>
+                <?= session()->getFlashdata('success') ?>
 
-    <br><br>
+            </div>
 
-    <label>Descripción</label>
-    <br>
+        <?php endif; ?>
 
-    <textarea
-        name="descripcion"
-        rows="5"
-        cols="50"
-        required></textarea>
+        <div class="card shadow">
 
-    <br><br>
+            <div class="card-header bg-warning">
 
-    <button type="submit">
-        Enviar Reporte
-    </button>
+                Crear Reporte Ciudadano
 
-</form>
+            </div>
 
-<br>
+            <div class="card-body">
 
-<a href="/">
-    Volver al Dashboard
-</a>
+                <form
+                    action="/reportes/store"
+                    method="post">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Estación
+
+                        </label>
+
+                        <select
+                            name="estacion_id"
+                            class="form-select"
+                            required>
+
+                            <?php foreach($estaciones as $estacion): ?>
+
+                                <option
+                                    value="<?= $estacion['id'] ?>">
+
+                                    <?= $estacion['nombre'] ?>
+
+                                </option>
+
+                            <?php endforeach; ?>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Tipo de Reporte
+
+                        </label>
+
+                        <select
+                            name="tipo"
+                            class="form-select"
+                            required>
+
+                            <option value="Congestión">
+                                Congestión
+                            </option>
+
+                            <option value="Retraso">
+                                Retraso
+                            </option>
+
+                            <option value="Daño en estación">
+                                Daño en estación
+                            </option>
+
+                            <option value="Daño en unidad">
+                                Daño en unidad
+                            </option>
+
+                            <option value="Inseguridad">
+                                Inseguridad
+                            </option>
+
+                            <option value="Limpieza">
+                                Limpieza
+                            </option>
+
+                            <option value="Otro">
+                                Otro
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Descripción
+
+                        </label>
+
+                        <textarea
+                            name="descripcion"
+                            class="form-control"
+                            rows="5"
+                            required></textarea>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-success">
+
+                        Enviar Reporte
+
+                    </button>
+
+                    <a
+                        href="/"
+                        class="btn btn-secondary">
+
+                        Volver
+
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

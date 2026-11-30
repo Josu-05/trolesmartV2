@@ -1,328 +1,752 @@
-<h1>Dashboard</h1>
+<!DOCTYPE html>
+<html lang="es">
 
-<p>
-    Bienvenido <?= session()->get('nombre') ?>
-</p>
+<head>
 
-<p>
-    Rol: <?= session()->get('rol') ?>
-</p>
+    <meta charset="UTF-8">
 
-<hr>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
 
-<?php if(esAdmin()): ?>
+    <title>TroleSmart Dashboard</title>
 
-    <h2>Panel Administrativo</h2>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
-    <h3>Resumen de Reportes</h3>
+</head>
 
-    <p>
-        Total Reportes:
-        <?= $totalReportes ?>
-    </p>
+<body class="bg-light">
 
-    <p>
-        Pendientes:
-        <?= $pendientes ?>
-    </p>
+    <nav class="navbar navbar-dark bg-primary shadow">
 
-    <p>
-        En Proceso:
-        <?= $enProceso ?>
-    </p>
+        <div class="container-fluid">
 
-    <p>
-        Resueltos:
-        <?= $resueltos ?>
-    </p>
+            <span class="navbar-brand">
 
-    <hr>
+                🚎 TroleSmart
 
-    <h3>Reportes por Estación</h3>
+            </span>
 
-    <table border="1" cellpadding="8">
+            <a
+                href="/logout"
+                class="btn btn-light">
 
-        <tr>
-            <th>Estación</th>
-            <th>Total Reportes</th>
-            <th>Estado</th>
-        </tr>
+                Cerrar Sesión
 
-        <?php foreach($reportesPorEstacion as $estacion): ?>
+            </a>
 
-            <tr>
+        </div>
 
-                <td>
-                    <?= $estacion['nombre'] ?>
-                </td>
+    </nav>
 
-                <td>
-                    <?= $estacion['total_reportes'] ?>
-                </td>
+    <div class="container mt-4">
 
-                <td>
+        <div class="card shadow-sm mb-4">
 
-                    <?php
+            <div class="card-body">
 
-                    if($estacion['total_reportes'] >= 10)
-                    {
-                        echo '🔴 Crítico';
-                    }
-                    elseif($estacion['total_reportes'] >= 5)
-                    {
-                        echo '🟡 Atención';
-                    }
-                    else
-                    {
-                        echo '🟢 Normal';
-                    }
+                <h2>
 
-                    ?>
+                    Bienvenido,
+                    <?= session()->get('nombre') ?>
 
-                </td>
+                </h2>
 
-            </tr>
+                <p class="text-muted mb-0">
 
-        <?php endforeach; ?>
+                    Rol:
+                    <?= session()->get('rol') ?>
 
-    </table>
+                </p>
 
-    <hr>
+            </div>
 
-    <h3>Estación Más Crítica</h3>
+        </div>
 
-    <?php if($estacionCritica): ?>
+        <?php if(esAdmin()): ?>
 
-        <p>
+            <h2 class="mb-4">
 
-            <?php
+                Panel Administrativo
 
-            if($estacionCritica['total_reportes'] >= 10)
-            {
-                echo '🔴 Acción recomendada: Asignar unidades adicionales.';
-            }
-            elseif($estacionCritica['total_reportes'] >= 5)
-            {
-                echo '🟡 Acción recomendada: Supervisar la estación.';
-            }
-            else
-            {
-                echo '🟢 Operación normal.';
-            }
+            </h2>
 
-            ?>
+            <div class="row mb-4">
 
-        </p>
+                <div class="col-md-3 mb-3">
 
-    <?php else: ?>
+                    <div class="card text-bg-primary shadow">
 
-        <p>
-            No existen reportes registrados.
-        </p>
+                        <div class="card-body">
 
-    <?php endif; ?>
+                            <h6>Total</h6>
 
-    <hr>
+                            <h2>
 
-    <h3>Gestión de Congestión</h3>
+                                <?= $totalReportes ?>
 
-    <?php if($congestionCritica): ?>
+                            </h2>
 
-        <p>
-            Estación:
-            <?= $congestionCritica['nombre'] ?>
-        </p>
+                        </div>
 
-        <p>
-            Reportes de Congestión:
-            <?= $congestionCritica['total_congestion'] ?>
-        </p>
+                    </div>
 
-        <p>
+                </div>
 
-            <?php
+                <div class="col-md-3 mb-3">
 
-            if($congestionCritica['total_congestion'] >= 10)
-            {
-                echo '🚎 Asignar 2 unidades adicionales';
-            }
-            elseif($congestionCritica['total_congestion'] >= 5)
-            {
-                echo '🚎 Asignar 1 unidad adicional';
-            }
-            else
-            {
-                echo '✅ Operación normal';
-            }
+                    <div class="card text-bg-warning shadow">
 
-            ?>
+                        <div class="card-body">
 
-        </p>
+                            <h6>Pendientes</h6>
 
-    <?php else: ?>
+                            <h2>
 
-        <p>
-            No existen reportes de congestión.
-        </p>
+                                <?= $pendientes ?>
 
-    <?php endif; ?>
+                            </h2>
 
-    <hr>
+                        </div>
 
-    <h4>Expresos Disponibles</h4>
+                    </div>
 
-    <?php if(!empty($expresosDisponibles)): ?>
+                </div>
 
-        <table border="1" cellpadding="8">
+                <div class="col-md-3 mb-3">
 
-            <tr>
-                <th>Código</th>
-                <th>Estado</th>
-                <th>Acción</th>
-            </tr>
+                    <div class="card text-bg-info shadow">
 
-            <?php foreach($expresosDisponibles as $expreso): ?>
+                        <div class="card-body">
 
-                <tr>
+                            <h6>En Proceso</h6>
 
-                    <td>
-                        <?= $expreso['codigo'] ?>
-                    </td>
+                            <h2>
 
-                    <td>
-                        <?= $expreso['estado'] ?>
-                    </td>
+                                <?= $enProceso ?>
 
-                    <td>
+                            </h2>
 
-                        <a href="/activar-expreso/<?= $expreso['id'] ?>">
-                            Activar Expreso
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3 mb-3">
+
+                    <div class="card text-bg-success shadow">
+
+                        <div class="card-body">
+
+                            <h6>Resueltos</h6>
+
+                            <h2>
+
+                                <?= $resueltos ?>
+
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-dark text-white">
+
+                    Reportes por Estación
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table
+                            class="table table-striped table-hover align-middle">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Estación</th>
+
+                                    <th>Total Reportes</th>
+
+                                    <th>Estado</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                            <?php foreach($reportesPorEstacion as $estacion): ?>
+
+                                <tr>
+
+                                    <td>
+
+                                        <?= $estacion['nombre'] ?>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?= $estacion['total_reportes'] ?>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?php
+
+                                        if($estacion['total_reportes'] >= 10)
+                                        {
+                                            echo '<span class="badge bg-danger">
+                                                    Crítico
+                                                </span>';
+                                        }
+                                        elseif($estacion['total_reportes'] >= 5)
+                                        {
+                                            echo '<span class="badge bg-warning text-dark">
+                                                    Atención
+                                                </span>';
+                                        }
+                                        else
+                                        {
+                                            echo '<span class="badge bg-success">
+                                                    Normal
+                                                </span>';
+                                        }
+
+                                        ?>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-danger text-white">
+
+                    🚨 Estación Más Crítica
+
+                </div>
+
+                <div class="card-body">
+
+                    <?php if($estacionCritica): ?>
+
+                        <h4>
+
+                            <?= $estacionCritica['nombre'] ?>
+
+                        </h4>
+
+                        <p>
+
+                            Reportes Activos:
+
+                            <strong>
+                                <?= $estacionCritica['total_reportes'] ?>
+                            </strong>
+
+                        </p>
+
+                        <?php
+
+                        if($estacionCritica['total_reportes'] >= 10)
+                        {
+                            echo '
+                            <div class="alert alert-danger mb-0">
+                                🔴 Acción recomendada:
+                                Asignar unidades adicionales.
+                            </div>';
+                        }
+                        elseif($estacionCritica['total_reportes'] >= 5)
+                        {
+                            echo '
+                            <div class="alert alert-warning mb-0">
+                                🟡 Acción recomendada:
+                                Supervisar la estación.
+                            </div>';
+                        }
+                        else
+                        {
+                            echo '
+                            <div class="alert alert-success mb-0">
+                                🟢 Operación normal.
+                            </div>';
+                        }
+
+                        ?>
+
+                    <?php else: ?>
+
+                        <div class="alert alert-secondary">
+
+                            No existen reportes registrados.
+
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-warning">
+
+                    🚎 Gestión de Congestión
+
+                </div>
+
+                <div class="card-body">
+
+                    <?php if($congestionCritica): ?>
+
+                        <h4>
+
+                            <?= $congestionCritica['nombre'] ?>
+
+                        </h4>
+
+                        <p>
+
+                            Reportes de Congestión:
+
+                            <strong>
+                                <?= $congestionCritica['total_congestion'] ?>
+                            </strong>
+
+                        </p>
+
+                        <?php
+
+                        if($congestionCritica['total_congestion'] >= 10)
+                        {
+                            echo '
+                            <div class="alert alert-danger mb-0">
+
+                                🚎 Recomendación:
+                                Activar 2 Expresos
+
+                            </div>';
+                        }
+                        elseif($congestionCritica['total_congestion'] >= 5)
+                        {
+                            echo '
+                            <div class="alert alert-warning mb-0">
+
+                                🚎 Recomendación:
+                                Activar 1 Expreso
+
+                            </div>';
+                        }
+                        else
+                        {
+                            echo '
+                            <div class="alert alert-success mb-0">
+
+                                ✅ Operación normal
+
+                            </div>';
+                        }
+
+                        ?>
+
+                    <?php else: ?>
+
+                        <div class="alert alert-secondary">
+
+                            No existen reportes de congestión.
+
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-success text-white">
+
+                    🚎 Expresos Disponibles
+
+                </div>
+
+                <div class="card-body">
+
+                    <?php if(!empty($expresosDisponibles)): ?>
+
+                        <div class="table-responsive">
+
+                            <table
+                                class="table table-striped
+                                    table-hover align-middle">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Código</th>
+
+                                        <th>Estado</th>
+
+                                        <th>Acción</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                <?php foreach($expresosDisponibles as $expreso): ?>
+
+                                    <tr>
+
+                                        <td>
+
+                                            <?= $expreso['codigo'] ?>
+
+                                        </td>
+
+                                        <td>
+
+                                            <span class="badge bg-success">
+
+                                                <?= $expreso['estado'] ?>
+
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+
+                                            <a
+                                                href="/activar-expreso/<?= $expreso['id'] ?>"
+                                                class="btn btn-success btn-sm">
+
+                                                Activar Expreso
+
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                <?php endforeach; ?>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    <?php else: ?>
+
+                        <div class="alert alert-secondary">
+
+                            No existen expresos disponibles.
+
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-primary text-white">
+
+                    📋 Últimos Reportes
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table
+                            class="table table-striped
+                                table-hover align-middle">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Usuario</th>
+
+                                    <th>Estación</th>
+
+                                    <th>Tipo</th>
+
+                                    <th>Estado</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                            <?php foreach($ultimosReportes as $reporte): ?>
+
+                                <tr>
+
+                                    <td>
+
+                                        <?= $reporte['usuario_nombre'] ?>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?= $reporte['estacion_nombre'] ?>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?= $reporte['tipo'] ?>
+
+                                    </td>
+
+                                    <td>
+
+                                        <?php
+
+                                        switch($reporte['estado'])
+                                        {
+                                            case 'Pendiente':
+
+                                                echo '
+                                                <span class="badge bg-warning text-dark">
+
+                                                    Pendiente
+
+                                                </span>';
+
+                                                break;
+
+                                            case 'En Proceso':
+
+                                                echo '
+                                                <span class="badge bg-info">
+
+                                                    En Proceso
+
+                                                </span>';
+
+                                                break;
+
+                                            case 'Resuelto':
+
+                                                echo '
+                                                <span class="badge bg-success">
+
+                                                    Resuelto
+
+                                                </span>';
+
+                                                break;
+
+                                            default:
+
+                                                echo $reporte['estado'];
+
+                                        }
+
+                                        ?>
+
+                                    </td>
+
+                                </tr>
+
+                            <?php endforeach; ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-secondary text-white">
+
+                    ⚙️ Gestión Administrativa
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <div class="col-md-4 mb-3">
+
+                            <a
+                                href="/rutas"
+                                class="btn btn-primary w-100">
+
+                                🚏 Gestionar Rutas
+
+                            </a>
+
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+
+                            <a
+                                href="/estaciones"
+                                class="btn btn-success w-100">
+
+                                🏢 Gestionar Estaciones
+
+                            </a>
+
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+
+                            <a
+                                href="/unidades"
+                                class="btn btn-warning w-100">
+
+                                🚎 Gestionar Unidades
+
+                            </a>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <a
+                                href="/ruta-estacion"
+                                class="btn btn-info w-100">
+
+                                🔄 Gestionar Asignaciones
+
+                            </a>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <a
+                                href="/reportes"
+                                class="btn btn-danger w-100">
+
+                                📋 Gestionar Reportes
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+            
+        <?php else: ?>
+
+            <div class="card shadow">
+
+                <div class="card-header bg-primary text-white">
+
+                    👤 Servicios para Usuarios
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-grid gap-3">
+
+                        <a
+                            href="/consultar-rutas"
+                            class="btn btn-primary">
+
+                            🚏 Consultar Rutas
+
                         </a>
 
-                    </td>
+                        <a
+                            href="/consultar-estaciones"
+                            class="btn btn-success">
 
-                </tr>
+                            🏢 Consultar Estaciones
 
-            <?php endforeach; ?>
+                        </a>
 
-        </table>
+                        <a
+                            href="/reportes/create"
+                            class="btn btn-warning">
 
-    <?php else: ?>
+                            📢 Crear Reporte
 
-        <p>
-            No existen expresos disponibles.
-        </p>
+                        </a>
 
-    <?php endif; ?>
+                        <a
+                            href="/mis-reportes"
+                            class="btn btn-info">
 
-    <h3>Últimos Reportes</h3>
+                            📋 Mis Reportes
 
-    <table border="1" cellpadding="8">
+                        </a>
 
-        <tr>
-            <th>Usuario</th>
-            <th>Estación</th>
-            <th>Tipo</th>
-            <th>Estado</th>
-        </tr>
+                    </div>
 
-        <?php foreach($ultimosReportes as $reporte): ?>
+                </div>
 
-            <tr>
+            </div>
 
-                <td>
-                    <?= $reporte['usuario_nombre'] ?>
-                </td>
+        <?php endif; ?>
+        
+    </div>
 
-                <td>
-                    <?= $reporte['estacion_nombre'] ?>
-                </td>
+    <footer class="bg-white border-top mt-5">
 
-                <td>
-                    <?= $reporte['tipo'] ?>
-                </td>
+        <div class="container text-center py-3">
 
-                <td>
-                    <?= $reporte['estado'] ?>
-                </td>
+            <small class="text-muted">
 
-            </tr>
+                TroleSmart V2 © 2026
 
-        <?php endforeach; ?>
+            </small>
 
-    </table>
+        </div>
 
-    <hr>
+    </footer>
 
-    <ul>
-        <li>
-            <a href="/rutas">
-                Gestionar Rutas
-            </a>
-        </li>
-
-        <li>
-            <a href="/estaciones">
-                Gestionar Estaciones
-            </a>
-        </li>
-
-        <li>
-            <a href="/unidades">
-                Gestionar Unidades
-            </a>
-        </li>
-
-        <li>
-            <a href="/ruta-estacion">
-                Gestionar Asignaciones
-            </a>
-        </li>
-
-        <li>
-            <a href="/reportes">
-                Gestionar Reportes
-            </a>
-        </li>
-
-    </ul>
-
-<?php else: ?>
-
-    <h2>Servicios para Usuarios</h2>
-
-    <ul>
-
-        <li>
-            <a href="/consultar-rutas">
-                Consultar Rutas
-            </a>
-        </li>
-
-        <li>
-            <a href="/consultar-estaciones">
-                Consultar Estaciones
-            </a>
-        </li>
-
-        <li>
-            <a href="/reportes/create">
-                Crear Reporte
-            </a>
-        </li>
-
-        <li>
-            <a href="/mis-reportes">
-                Mis Reportes
-            </a>
-        </li>
-
-    </ul>
-
-<?php endif; ?>
-
-<hr>
-
-<a href="/logout">
-    Cerrar Sesión
-</a>
+</body>
+</html>

@@ -1,149 +1,335 @@
-<h1>Editar Unidad</h1>
+<!DOCTYPE html>
+<html lang="es">
 
-<form action="/unidades/update/<?= $unidad['id'] ?>" method="post">
+<head>
 
-    <label>Código</label>
-    <br>
-    <input
-        type="text"
-        name="codigo"
-        value="<?= $unidad['codigo'] ?>">
-    <br><br>
+    <meta charset="UTF-8">
 
-    <label>Placa</label>
-    <br>
-    <input
-        type="text"
-        name="placa"
-        value="<?= $unidad['placa'] ?>">
-    <br><br>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1">
 
-    <label>Tipo</label>
-    <br>
+    <title>
+        Editar Unidad
+    </title>
 
-    <select name="tipo">
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 
-        <option value="Regular"
-            <?= ($unidad['tipo'] == 'Regular') ? 'selected' : '' ?>>
-            Regular
-        </option>
+</head>
 
-        <option value="Expreso"
-            <?= ($unidad['tipo'] == 'Expreso') ? 'selected' : '' ?>>
-            Expreso
-        </option>
+<body class="bg-light">
 
-    </select>
+    <nav class="navbar navbar-dark bg-primary shadow">
 
-    <br><br>
+        <div class="container-fluid">
 
-    <label>Capacidad</label>
-    <br>
-    <input
-        type="number"
-        name="capacidad"
-        value="<?= $unidad['capacidad'] ?>">
-    <br><br>
+            <span class="navbar-brand">
 
-    <label>Estado</label>
-    <br>
+                ✏️ Editar Unidad
 
-    <select name="estado">
+            </span>
 
-        <option value="Disponible"
-            <?= ($unidad['estado'] == 'Disponible') ? 'selected' : '' ?>>
-            Disponible
-        </option>
+            <a
+                href="/unidades"
+                class="btn btn-light">
 
-        <option value="En servicio"
-            <?= ($unidad['estado'] == 'En servicio') ? 'selected' : '' ?>>
-            En servicio
-        </option>
+                Volver
 
-        <option value="Mantenimiento"
-            <?= ($unidad['estado'] == 'Mantenimiento') ? 'selected' : '' ?>>
-            Mantenimiento
-        </option>
+            </a>
 
-        <option value="Dañada"
-            <?= ($unidad['estado'] == 'Dañada') ? 'selected' : '' ?>>
-            Dañada
-        </option>
+        </div>
 
-        <option value="Fuera de servicio"
-            <?= ($unidad['estado'] == 'Fuera de servicio') ? 'selected' : '' ?>>
-            Fuera de servicio
-        </option>
+    </nav>
 
-    </select>
+    <div class="container mt-4">
 
-    <br><br>
+        <div class="row justify-content-center">
 
-    <label>Ruta Asignada</label>
-    <br>
+            <div class="col-lg-8">
 
-    <select name="ruta_id">
+                <div class="card shadow">
 
-        <?php foreach($rutas as $ruta): ?>
+                    <div class="card-header bg-warning">
 
-            <option
-                value="<?= $ruta['id'] ?>"
-                <?= ($ruta['id'] == $unidad['ruta_id']) ? 'selected' : '' ?>>
+                        Actualizar Información de Unidad
 
-                <?= $ruta['nombre'] ?>
+                    </div>
 
-            </option>
+                    <div class="card-body">
 
-        <?php endforeach; ?>
+                        <form
+                            action="/unidades/update/<?= $unidad['id'] ?>"
+                            method="post">
 
-    </select>
+                            <div class="row">
 
-    <br><br>
+                                <div class="col-md-6 mb-3">
 
-    <label>Estación Base</label>
-    <br>
+                                    <label class="form-label">
 
-    <select name="estacion_base_id">
+                                        Código
 
-        <?php foreach($estaciones as $estacion): ?>
+                                    </label>
 
-            <option
-                value="<?= $estacion['id'] ?>"
-                <?= ($estacion['id'] == $unidad['estacion_base_id']) ? 'selected' : '' ?>>
+                                    <input
+                                        type="text"
+                                        name="codigo"
+                                        class="form-control"
+                                        value="<?= $unidad['codigo'] ?>"
+                                        required>
 
-                <?= $estacion['nombre'] ?>
+                                </div>
 
-            </option>
+                                <div class="col-md-6 mb-3">
 
-        <?php endforeach; ?>
+                                    <label class="form-label">
 
-    </select>
+                                        Placa
 
-    <br><br>
+                                    </label>
 
-    <label>Estación Actual</label>
-    <br>
+                                    <input
+                                        type="text"
+                                        name="placa"
+                                        class="form-control"
+                                        value="<?= $unidad['placa'] ?>"
+                                        required>
 
-    <select name="estacion_actual_id">
+                                </div>
 
-        <?php foreach($estaciones as $estacion): ?>
+                            </div>
 
-            <option
-                value="<?= $estacion['id'] ?>"
-                <?= ($estacion['id'] == $unidad['estacion_actual_id']) ? 'selected' : '' ?>>
+                            <div class="row">
 
-                <?= $estacion['nombre'] ?>
+                                <div class="col-md-6 mb-3">
 
-            </option>
+                                    <label class="form-label">
 
-        <?php endforeach; ?>
+                                        Tipo
 
-    </select>
+                                    </label>
 
-    <br><br>
+                                    <select
+                                        name="tipo"
+                                        class="form-select">
 
-    <button type="submit">
-        Actualizar
-    </button>
+                                        <option
+                                            value="Regular"
+                                            <?= ($unidad['tipo'] == 'Regular') ? 'selected' : '' ?>>
 
-</form>
+                                            Regular
+
+                                        </option>
+
+                                        <option
+                                            value="Expreso"
+                                            <?= ($unidad['tipo'] == 'Expreso') ? 'selected' : '' ?>>
+
+                                            Expreso
+
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+
+                                        Capacidad
+
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        name="capacidad"
+                                        class="form-control"
+                                        value="<?= $unidad['capacidad'] ?>"
+                                        required>
+
+                                </div>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+
+                                    Estado
+
+                                </label>
+
+                                <select
+                                    name="estado"
+                                    class="form-select">
+
+                                    <option
+                                        value="Disponible"
+                                        <?= ($unidad['estado'] == 'Disponible') ? 'selected' : '' ?>>
+
+                                        Disponible
+
+                                    </option>
+
+                                    <option
+                                        value="En servicio"
+                                        <?= ($unidad['estado'] == 'En servicio') ? 'selected' : '' ?>>
+
+                                        En servicio
+
+                                    </option>
+
+                                    <option
+                                        value="Descanso"
+                                        <?= ($unidad['estado'] == 'Descanso') ? 'selected' : '' ?>>
+
+                                        Descanso
+
+                                    </option>
+
+                                    <option
+                                        value="Mantenimiento"
+                                        <?= ($unidad['estado'] == 'Mantenimiento') ? 'selected' : '' ?>>
+
+                                        Mantenimiento
+
+                                    </option>
+
+                                    <option
+                                        value="Fuera de servicio"
+                                        <?= ($unidad['estado'] == 'Fuera de servicio') ? 'selected' : '' ?>>
+
+                                        Fuera de servicio
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="mb-3">
+
+                                <label class="form-label">
+
+                                    Ruta Asignada
+
+                                </label>
+
+                                <select
+                                    name="ruta_id"
+                                    class="form-select">
+
+                                    <?php foreach($rutas as $ruta): ?>
+
+                                        <option
+                                            value="<?= $ruta['id'] ?>"
+                                            <?= ($ruta['id'] == $unidad['ruta_id']) ? 'selected' : '' ?>>
+
+                                            <?= $ruta['nombre'] ?>
+
+                                        </option>
+
+                                    <?php endforeach; ?>
+
+                                </select>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+
+                                        Estación Base
+
+                                    </label>
+
+                                    <select
+                                        name="estacion_base_id"
+                                        class="form-select">
+
+                                        <?php foreach($estaciones as $estacion): ?>
+
+                                            <option
+                                                value="<?= $estacion['id'] ?>"
+                                                <?= ($estacion['id'] == $unidad['estacion_base_id']) ? 'selected' : '' ?>>
+
+                                                <?= $estacion['nombre'] ?>
+
+                                            </option>
+
+                                        <?php endforeach; ?>
+
+                                    </select>
+
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+
+                                    <label class="form-label">
+
+                                        Estación Actual
+
+                                    </label>
+
+                                    <select
+                                        name="estacion_actual_id"
+                                        class="form-select">
+
+                                        <?php foreach($estaciones as $estacion): ?>
+
+                                            <option
+                                                value="<?= $estacion['id'] ?>"
+                                                <?= ($estacion['id'] == $unidad['estacion_actual_id']) ? 'selected' : '' ?>>
+
+                                                <?= $estacion['nombre'] ?>
+
+                                            </option>
+
+                                        <?php endforeach; ?>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                            <div class="d-flex gap-2">
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-warning">
+
+                                    💾 Actualizar
+
+                                </button>
+
+                                <a
+                                    href="/unidades"
+                                    class="btn btn-secondary">
+
+                                    Cancelar
+
+                                </a>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
