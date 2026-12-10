@@ -2,50 +2,57 @@
 
 namespace App\Controllers;
 
-use App\Models\RutaModel;
-use App\Models\RutaEstacionModel;
 use App\Models\EstacionModel;
+use App\Models\RutaEstacionModel;
+use App\Models\RutaModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 class ConsultaController extends BaseController
 {
     public function rutas()
     {
-        $rutaModel = new RutaModel();
-
-        $data['rutas'] = $rutaModel->findAll();
+        $data['rutas'] = (new RutaModel())
+            ->select(
+                'rutas.*, (SELECT COUNT(*) FROM ruta_estacion re WHERE re.ruta_id = rutas.id) AS total_estaciones',
+                false
+            )
+            ->orderBy('rutas.id', 'ASC')
+            ->findAll();
 
         return view('consultas/rutas', $data);
     }
 
     public function recorrido($rutaId)
     {
-        $rutaEstacionModel = new RutaEstacionModel();
+        $ruta = (new RutaModel())->find((int) $rutaId);
 
-        $data['paradas'] = $rutaEstacionModel
-            ->select('ruta_estacion.*, estaciones.nombre as estacion_nombre')
-            ->join(
-                'estaciones',
-                'estaciones.id = ruta_estacion.estacion_id'
-            )
-            ->where('ruta_id', $rutaId)
-            ->orderBy('orden', 'ASC')
-            ->findAll();
+        if (! $ruta) {
+            throw PageNotFoundException::forPageNotFound();
+        }
 
-        return view(
-            'consultas/recorrido',
-            $data
-        );
+        $data = [
+            'ruta'    => $ruta,
+            'paradas' => (new RutaEstacionModel())
+                ->select('ruta_estacion.orden, estaciones.nombre AS estacion_nombre, estaciones.ubicacion AS estacion_ubicacion')
+                ->join('estaciones', 'estaciones.id = ruta_estacion.estacion_id')
+                ->where('ruta_estacion.ruta_id', (int) $rutaId)
+                ->orderBy('ruta_estacion.orden', 'ASC')
+                ->findAll(),
+        ];
+
+        return view('consultas/recorrido', $data);
     }
 
     public function estaciones()
     {
-        $estacionModel = new EstacionModel();
+        $data['estaciones'] = (new EstacionModel())
+            ->select(
+                'estaciones.*, (SELECT COUNT(*) FROM ruta_estacion re WHERE re.estacion_id = estaciones.id) AS total_rutas',
+                false
+            )
+            ->orderBy('estaciones.nombre', 'ASC')
+            ->findAll();
 
-        $data['estaciones'] = $estacionModel->findAll();
-
-        return view(
-            'consultas/estaciones',
-            $data
-        );
+        return view('consultas/estaciones', $data);
     }
 }

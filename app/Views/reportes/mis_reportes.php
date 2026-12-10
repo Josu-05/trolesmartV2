@@ -1,202 +1,40 @@
-<!DOCTYPE html>
-<html lang="es">
+<?= $this->extend('layouts/main') ?>
 
-<head>
+<?= $this->section('title') ?>Mis reportes<?= $this->endSection() ?>
 
-    <meta charset="UTF-8">
+<?= $this->section('content') ?>
+<?= page_head(
+    'Mis reportes',
+    'Historial de lo que has reportado y su estado actual.',
+    '<a class="btn btn-primary" href="' . base_url('reportes/create') . '"><i class="bi bi-megaphone me-1"></i>Reportar un problema</a>'
+) ?>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
-
-    <title>
-        Mis Reportes
-    </title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-</head>
-
-<body class="bg-light">
-
-    <nav class="navbar navbar-dark bg-primary shadow">
-
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-
-                📋 Mis Reportes
-
-            </span>
-
-            <a
-                href="/"
-                class="btn btn-light">
-
-                Dashboard
-
-            </a>
-
+<div class="card table-card">
+    <?php if (empty($reportes)): ?>
+        <div class="empty-state">
+            <i class="bi bi-clipboard"></i>
+            Todavía no has enviado reportes. <a href="<?= base_url('reportes/create') ?>">Envía el primero</a>.
         </div>
-
-    </nav>
-
-    <div class="container mt-4">
-
-        <div class="card shadow">
-
-            <div class="card-header bg-info text-white">
-
-                Historial de Reportes
-
-            </div>
-
-            <div class="card-body">
-
-                <?php if(empty($reportes)): ?>
-
-                    <div class="alert alert-secondary">
-
-                        No existen reportes registrados.
-
-                    </div>
-
-                <?php else: ?>
-
-                    <div class="table-responsive">
-
-                        <table
-                            class="table table-striped
-                                   table-hover align-middle">
-
-                            <thead>
-
-                                <tr>
-
-                                    <th>ID</th>
-
-                                    <th>Tipo</th>
-
-                                    <th>Descripción</th>
-
-                                    <th>Estado</th>
-
-                                </tr>
-
-                            </thead>
-
-                            <tbody>
-
-                            <?php foreach($reportes as $reporte): ?>
-
-                                <tr>
-
-                                    <td>
-
-                                        <?= $reporte['id'] ?>
-
-                                    </td>
-
-                                    <td>
-
-                                        <?= $reporte['tipo'] ?>
-
-                                    </td>
-
-                                    <td>
-
-                                        <?= $reporte['descripcion'] ?>
-
-                                    </td>
-
-                                    <td>
-
-                                        <?php
-
-                                        switch($reporte['estado'])
-                                        {
-                                            case 'Pendiente':
-
-                                                echo '
-                                                <span class="badge bg-warning text-dark">
-
-                                                    Pendiente
-
-                                                </span>';
-
-                                                break;
-
-                                            case 'En Proceso':
-
-                                                echo '
-                                                <span class="badge bg-info">
-
-                                                    En Proceso
-
-                                                </span>';
-
-                                                break;
-
-                                            case 'Resuelto':
-
-                                                echo '
-                                                <span class="badge bg-success">
-
-                                                    Resuelto
-
-                                                </span>';
-
-                                                break;
-
-                                            default:
-
-                                                echo $reporte['estado'];
-                                        }
-
-                                        ?>
-
-                                    </td>
-
-                                </tr>
-
-                            <?php endforeach; ?>
-
-                            </tbody>
-
-                        </table>
-
-                    </div>
-
-                <?php endif; ?>
-
-            </div>
-
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th>#</th><th>Fecha</th><th>Estación</th><th>Tipo</th><th>Descripción</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                <?php foreach ($reportes as $reporte): ?>
+                    <tr>
+                        <td><?= (int) $reporte['id'] ?></td>
+                        <td class="text-nowrap"><?= fecha_local($reporte['fecha_reporte']) ?></td>
+                        <td><?= esc($reporte['estacion_nombre']) ?></td>
+                        <td><?= esc($reporte['tipo']) ?></td>
+                        <td class="cell-wrap"><?= esc($reporte['descripcion']) ?></td>
+                        <td><?= badge_reporte($reporte['estado']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
-
-        <div class="mt-3">
-
-            <a
-                href="/"
-                class="btn btn-secondary">
-
-                ← Volver al Dashboard
-
-            </a>
-
-            <a
-                href="/reportes/create"
-                class="btn btn-success">
-
-                📢 Nuevo Reporte
-
-            </a>
-
-        </div>
-
-    </div>
-
-</body>
-
-</html>
+    <?php endif; ?>
+</div>
+<?= $this->endSection() ?>

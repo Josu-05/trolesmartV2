@@ -1,187 +1,31 @@
-<!DOCTYPE html>
-<html lang="es">
+<?= $this->extend('layouts/main') ?>
 
-<head>
+<?= $this->section('title') ?>Reportar un problema<?= $this->endSection() ?>
 
-    <meta charset="UTF-8">
+<?= $this->section('content') ?>
+<?= page_head('Reportar un problema', 'Cuéntanos qué pasó y en qué estación. Podrás seguir el estado en Mis reportes.') ?>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
+<form method="post" action="<?= base_url('reportes/store') ?>" class="card form-card needs-validation" novalidate>
+    <?= csrf_field() ?>
 
-    <title>
-        Nuevo Reporte
-    </title>
+    <div class="card-body p-4">
+        <?= ui_select('estacion_id', 'Estación', array_column($estaciones, 'nombre', 'id'), ui_old('estacion_id'), ['required' => true], 'Selecciona una estación') ?>
 
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+        <?= ui_select('tipo', 'Tipo de problema', ui_lista(\App\Models\ReporteModel::TIPOS), ui_old('tipo'), ['required' => true], 'Selecciona el tipo') ?>
 
-</head>
-
-<body class="bg-light">
-
-    <nav class="navbar navbar-dark bg-primary shadow">
-
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-
-                📢 Nuevo Reporte
-
-            </span>
-
-            <a
-                href="/"
-                class="btn btn-light">
-
-                Dashboard
-
-            </a>
-
-        </div>
-
-    </nav>
-
-    <div class="container mt-4">
-
-        <?php if(session()->getFlashdata('success')): ?>
-
-            <div class="alert alert-success">
-
-                <?= session()->getFlashdata('success') ?>
-
-            </div>
-
-        <?php endif; ?>
-
-        <div class="card shadow">
-
-            <div class="card-header bg-warning">
-
-                Crear Reporte Ciudadano
-
-            </div>
-
-            <div class="card-body">
-
-                <form
-                    action="/reportes/store"
-                    method="post">
-
-                    <div class="mb-3">
-
-                        <label class="form-label">
-
-                            Estación
-
-                        </label>
-
-                        <select
-                            name="estacion_id"
-                            class="form-select"
-                            required>
-
-                            <?php foreach($estaciones as $estacion): ?>
-
-                                <option
-                                    value="<?= $estacion['id'] ?>">
-
-                                    <?= $estacion['nombre'] ?>
-
-                                </option>
-
-                            <?php endforeach; ?>
-
-                        </select>
-
-                    </div>
-
-                    <div class="mb-3">
-
-                        <label class="form-label">
-
-                            Tipo de Reporte
-
-                        </label>
-
-                        <select
-                            name="tipo"
-                            class="form-select"
-                            required>
-
-                            <option value="Congestión">
-                                Congestión
-                            </option>
-
-                            <option value="Retraso">
-                                Retraso
-                            </option>
-
-                            <option value="Daño en estación">
-                                Daño en estación
-                            </option>
-
-                            <option value="Daño en unidad">
-                                Daño en unidad
-                            </option>
-
-                            <option value="Inseguridad">
-                                Inseguridad
-                            </option>
-
-                            <option value="Limpieza">
-                                Limpieza
-                            </option>
-
-                            <option value="Otro">
-                                Otro
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="mb-3">
-
-                        <label class="form-label">
-
-                            Descripción
-
-                        </label>
-
-                        <textarea
-                            name="descripcion"
-                            class="form-control"
-                            rows="5"
-                            required></textarea>
-
-                    </div>
-
-                    <button
-                        type="submit"
-                        class="btn btn-success">
-
-                        Enviar Reporte
-
-                    </button>
-
-                    <a
-                        href="/"
-                        class="btn btn-secondary">
-
-                        Volver
-
-                    </a>
-
-                </form>
-
-            </div>
-
-        </div>
-
+        <?= ui_campo('descripcion', 'Descripción', ui_old('descripcion'), [
+            'type'        => 'textarea',
+            'required'    => true,
+            'minlength'   => 10,
+            'maxlength'   => 1000,
+            'rows'        => 5,
+            'placeholder' => 'Ej.: Hay una fila muy larga y las unidades tardan más de 15 minutos.',
+        ], 'Entre 10 y 1000 caracteres.') ?>
     </div>
 
-</body>
-
-</html>
+    <div class="card-footer bg-white d-flex justify-content-end gap-2 p-3">
+        <a class="btn btn-light" href="<?= base_url() ?>">Cancelar</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Enviar reporte</button>
+    </div>
+</form>
+<?= $this->endSection() ?>

@@ -1,136 +1,32 @@
-<!DOCTYPE html>
-<html lang="es">
+<?= $this->extend('layouts/main') ?>
 
-<head>
+<?= $this->section('title') ?>Estaciones<?= $this->endSection() ?>
 
-    <meta charset="UTF-8">
+<?= $this->section('content') ?>
+<?= page_head('Estaciones', 'Busca una estación y revisa cuántas rutas pasan por ella.') ?>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
-
-    <title>
-        Estaciones Disponibles
-    </title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-</head>
-
-<body class="bg-light">
-
-    <nav class="navbar navbar-dark bg-primary shadow">
-
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-
-                🏢 Estaciones Disponibles
-
-            </span>
-
-            <a
-                href="/"
-                class="btn btn-light">
-
-                Dashboard
-
-            </a>
-
+<div class="card table-card">
+    <?php if (empty($estaciones)): ?>
+        <div class="empty-state"><i class="bi bi-geo-alt"></i>No hay estaciones disponibles por ahora.</div>
+    <?php else: ?>
+        <div class="card-body border-bottom py-3">
+            <input type="search" class="form-control" style="max-width: 320px" placeholder="Buscar estación…"
+                   aria-label="Buscar estación" data-filtro="#tablaEstaciones">
         </div>
-
-    </nav>
-
-    <div class="container mt-4">
-
-        <div class="card shadow">
-
-            <div class="card-header bg-success text-white">
-
-                Consulta de Estaciones
-
-            </div>
-
-            <div class="card-body">
-
-                <div class="table-responsive">
-
-                    <table
-                        class="table table-striped
-                               table-hover align-middle">
-
-                        <thead>
-
-                            <tr>
-
-                                <th>ID</th>
-
-                                <th>Nombre</th>
-
-                                <th>Ubicación</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                        <?php foreach($estaciones as $estacion): ?>
-
-                            <tr>
-
-                                <td>
-
-                                    <?= $estacion['id'] ?>
-
-                                </td>
-
-                                <td>
-
-                                    <strong>
-
-                                        <?= $estacion['nombre'] ?>
-
-                                    </strong>
-
-                                </td>
-
-                                <td>
-
-                                    <?= $estacion['ubicacion'] ?>
-
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="tablaEstaciones">
+                <thead><tr><th>Estación</th><th>Ubicación</th><th>Rutas</th></tr></thead>
+                <tbody>
+                <?php foreach ($estaciones as $estacion): ?>
+                    <tr>
+                        <td><strong><?= esc($estacion['nombre']) ?></strong></td>
+                        <td><?= esc($estacion['ubicacion']) ?></td>
+                        <td><?= (int) $estacion['total_rutas'] ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
-
-        <div class="mt-3">
-
-            <a
-                href="/"
-                class="btn btn-secondary">
-
-                ← Volver al Dashboard
-
-            </a>
-
-        </div>
-
-    </div>
-
-</body>
-
-</html>
+    <?php endif; ?>
+</div>
+<?= $this->endSection() ?>

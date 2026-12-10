@@ -1,147 +1,32 @@
-<!DOCTYPE html>
-<html lang="es">
+<?= $this->extend('layouts/main') ?>
 
-<head>
+<?= $this->section('title') ?>Rutas y recorridos<?= $this->endSection() ?>
 
-    <meta charset="UTF-8">
+<?= $this->section('content') ?>
+<?= page_head('Rutas y recorridos', 'Elige una ruta para ver sus paradas en orden.') ?>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
-
-    <title>
-        Rutas Disponibles
-    </title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-</head>
-
-<body class="bg-light">
-
-    <nav class="navbar navbar-dark bg-primary shadow">
-
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-
-                🚏 Rutas Disponibles
-
-            </span>
-
-            <a
-                href="/"
-                class="btn btn-light">
-
-                Dashboard
-
-            </a>
-
-        </div>
-
-    </nav>
-
-    <div class="container mt-4">
-
-        <div class="card shadow">
-
-            <div class="card-header bg-primary text-white">
-
-                Consulta de Rutas
-
-            </div>
-
-            <div class="card-body">
-
-                <div class="table-responsive">
-
-                    <table
-                        class="table table-striped
-                               table-hover align-middle">
-
-                        <thead>
-
-                            <tr>
-
-                                <th>Ruta</th>
-
-                                <th>Tiempo Estimado</th>
-
-                                <th>Acción</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                        <?php foreach($rutas as $ruta): ?>
-
-                            <tr>
-
-                                <td>
-
-                                    <strong>
-
-                                        <?= $ruta['nombre'] ?>
-
-                                    </strong>
-
-                                </td>
-
-                                <td>
-
-                                    <span class="badge bg-info">
-
-                                        <?= $ruta['tiempo_estimado'] ?>
-                                        min
-
-                                    </span>
-
-                                </td>
-
-                                <td>
-
-                                    <a
-                                        href="/ruta-recorrido/<?= $ruta['id'] ?>"
-                                        class="btn btn-primary btn-sm">
-
-                                        🗺️ Ver Recorrido
-
-                                    </a>
-
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                        </tbody>
-
-                    </table>
-
+<?php if (empty($rutas)): ?>
+    <div class="card"><div class="empty-state"><i class="bi bi-signpost-split"></i>No hay rutas disponibles por ahora.</div></div>
+<?php else: ?>
+    <div class="row g-3">
+        <?php foreach ($rutas as $ruta): ?>
+            <?php [$codigo, $detalle] = ruta_partes($ruta['nombre']); ?>
+            <div class="col-md-6 col-xl-4">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="h5 mb-1"><?= esc($codigo) ?></h2>
+                        <p class="text-muted mb-3"><?= esc($detalle) ?></p>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge text-bg-light border"><i class="bi bi-clock me-1"></i><?= (int) $ruta['tiempo_estimado'] ?> min</span>
+                            <span class="badge text-bg-light border"><i class="bi bi-geo-alt me-1"></i><?= pluralizar((int) $ruta['total_estaciones'], 'estación', 'estaciones') ?></span>
+                        </div>
+                        <a class="btn btn-outline-primary mt-auto" href="<?= base_url('ruta-recorrido/' . (int) $ruta['id']) ?>">
+                            <i class="bi bi-map me-1"></i>Ver recorrido
+                        </a>
+                    </div>
                 </div>
-
             </div>
-
-        </div>
-
-        <div class="mt-3">
-
-            <a
-                href="/"
-                class="btn btn-secondary">
-
-                ← Volver al Dashboard
-
-            </a>
-
-        </div>
-
+        <?php endforeach; ?>
     </div>
-
-</body>
-
-</html>
+<?php endif; ?>
+<?= $this->endSection() ?>

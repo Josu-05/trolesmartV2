@@ -1,263 +1,67 @@
-<!DOCTYPE html>
-<html lang="es">
+<?= $this->extend('layouts/main') ?>
 
-<head>
+<?= $this->section('title') ?>Reportes<?= $this->endSection() ?>
 
-    <meta charset="UTF-8">
+<?= $this->section('content') ?>
+<?= page_head('Reportes', 'Incidencias enviadas por los ciudadanos. Cambia su estado a medida que avances.') ?>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
+<nav class="chips" aria-label="Filtrar por estado">
+    <a class="chip<?= $estadoActual === '' ? ' active' : '' ?>" href="<?= base_url('reportes') ?>">
+        Todos <small><?= (int) $conteo['total'] ?></small>
+    </a>
+    <?php foreach ($estados as $estado): ?>
+        <a class="chip<?= $estadoActual === $estado ? ' active' : '' ?>" href="<?= base_url('reportes') . '?estado=' . rawurlencode($estado) ?>">
+            <?= esc($estado) ?> <small><?= (int) $conteo[$estado] ?></small>
+        </a>
+    <?php endforeach; ?>
+</nav>
 
-    <title>
-        Gestión de Reportes
-    </title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-</head>
-
-<body class="bg-light">
-
-    <nav class="navbar navbar-dark bg-primary shadow">
-
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-
-                📋 Gestión de Reportes
-
-            </span>
-
-            <a
-                href="/"
-                class="btn btn-light">
-
-                Dashboard
-
-            </a>
-
+<div class="card table-card">
+    <?php if (empty($reportes)): ?>
+        <div class="empty-state"><i class="bi bi-clipboard-check"></i>No hay reportes<?= $estadoActual !== '' ? ' con este estado' : '' ?>.</div>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Estación</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Cambiar estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($reportes as $reporte): ?>
+                    <tr>
+                        <td><?= (int) $reporte['id'] ?></td>
+                        <td class="text-nowrap"><?= fecha_local($reporte['fecha_reporte']) ?></td>
+                        <td><?= esc($reporte['usuario_nombre']) ?></td>
+                        <td><?= esc($reporte['estacion_nombre']) ?></td>
+                        <td><?= esc($reporte['tipo']) ?></td>
+                        <td class="cell-wrap"><?= esc($reporte['descripcion']) ?></td>
+                        <td><?= badge_reporte($reporte['estado']) ?></td>
+                        <td>
+                            <form method="post" action="<?= base_url('reportes/cambiar-estado/' . (int) $reporte['id']) ?>" class="d-flex gap-1" style="min-width: 190px">
+                                <?= csrf_field() ?>
+                                <select name="estado" class="form-select form-select-sm" aria-label="Estado del reporte <?= (int) $reporte['id'] ?>">
+                                    <?php foreach ($estados as $estado): ?>
+                                        <option value="<?= esc($estado, 'attr') ?>" <?= $reporte['estado'] === $estado ? 'selected' : '' ?>><?= esc($estado) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm btn-icon" title="Guardar estado" aria-label="Guardar estado">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
-
-    </nav>
-
-    <div class="container mt-4">
-
-        <?php if(session()->getFlashdata('success')): ?>
-
-            <div class="alert alert-success">
-
-                <?= session()->getFlashdata('success') ?>
-
-            </div>
-
-        <?php endif; ?>
-
-        <div class="card shadow">
-
-            <div class="card-header bg-primary text-white">
-
-                Reportes Registrados
-
-            </div>
-
-            <div class="card-body">
-
-                <div class="table-responsive">
-
-                    <table
-                        class="table table-striped
-                               table-hover align-middle">
-
-                        <thead>
-
-                            <tr>
-
-                                <th>ID</th>
-
-                                <th>Usuario</th>
-
-                                <th>Estación</th>
-
-                                <th>Tipo</th>
-
-                                <th>Descripción</th>
-
-                                <th>Estado</th>
-
-                                <th>Cambiar Estado</th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                        <?php foreach($reportes as $reporte): ?>
-
-                            <tr>
-
-                                <td>
-
-                                    <?= $reporte['id'] ?>
-
-                                </td>
-
-                                <td>
-
-                                    <?= $reporte['usuario_nombre'] ?>
-
-                                </td>
-
-                                <td>
-
-                                    <?= $reporte['estacion_nombre'] ?>
-
-                                </td>
-
-                                <td>
-
-                                    <?= $reporte['tipo'] ?>
-
-                                </td>
-
-                                <td>
-
-                                    <?= $reporte['descripcion'] ?>
-
-                                </td>
-
-                                <td>
-
-                                    <?php
-
-                                    switch($reporte['estado'])
-                                    {
-                                        case 'Pendiente':
-
-                                            echo '
-                                            <span class="badge bg-warning text-dark">
-
-                                                Pendiente
-
-                                            </span>';
-
-                                            break;
-
-                                        case 'En Proceso':
-
-                                            echo '
-                                            <span class="badge bg-info">
-
-                                                En Proceso
-
-                                            </span>';
-
-                                            break;
-
-                                        case 'Resuelto':
-
-                                            echo '
-                                            <span class="badge bg-success">
-
-                                                Resuelto
-
-                                            </span>';
-
-                                            break;
-
-                                        default:
-
-                                            echo $reporte['estado'];
-
-                                    }
-
-                                    ?>
-
-                                </td>
-
-                                <td>
-
-                                    <form
-                                        action="/reportes/cambiar-estado/<?= $reporte['id'] ?>"
-                                        method="post">
-
-                                        <div class="d-flex gap-2">
-
-                                            <select
-                                                name="estado"
-                                                class="form-select form-select-sm">
-
-                                                <option
-                                                    value="Pendiente"
-                                                    <?= ($reporte['estado'] == 'Pendiente') ? 'selected' : '' ?>>
-
-                                                    Pendiente
-
-                                                </option>
-
-                                                <option
-                                                    value="En Proceso"
-                                                    <?= ($reporte['estado'] == 'En Proceso') ? 'selected' : '' ?>>
-
-                                                    En Proceso
-
-                                                </option>
-
-                                                <option
-                                                    value="Resuelto"
-                                                    <?= ($reporte['estado'] == 'Resuelto') ? 'selected' : '' ?>>
-
-                                                    Resuelto
-
-                                                </option>
-
-                                            </select>
-
-                                            <button
-                                                type="submit"
-                                                class="btn btn-primary btn-sm">
-
-                                                Actualizar
-
-                                            </button>
-
-                                        </div>
-
-                                    </form>
-
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="mt-3">
-
-            <a
-                href="/"
-                class="btn btn-secondary">
-
-                ← Volver al Dashboard
-
-            </a>
-
-        </div>
-
-    </div>
-
-</body>
-
-</html>
+    <?php endif; ?>
+</div>
+<?= $this->endSection() ?>

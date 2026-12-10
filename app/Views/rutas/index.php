@@ -1,67 +1,61 @@
-<?php if(session()->getFlashdata('success')): ?>
+<?= $this->extend('layouts/main') ?>
 
-    <p style="color:green;">
-        <?= session()->getFlashdata('success') ?>
-    </p>
+<?= $this->section('title') ?>Rutas<?= $this->endSection() ?>
 
-<?php endif; ?>
+<?= $this->section('content') ?>
+<?= page_head(
+    'Rutas',
+    'Recorridos del sistema y su tiempo estimado.',
+    '<a class="btn btn-primary" href="' . base_url('rutas/create') . '"><i class="bi bi-plus-lg me-1"></i>Nueva ruta</a>'
+) ?>
 
-<?php if(session()->getFlashdata('error')): ?>
-
-    <p style="color:red;">
-        <?= session()->getFlashdata('error') ?>
-    </p>
-
-<?php endif; ?>
-
-<h1>Listado de Rutas</h1>
-
-<a href="/rutas/create">
-    Nueva Ruta
-</a>
-
-<br><br>
-
-<table border="1" cellpadding="8">
-
-    <tr>
-        <th>ID</th>
-        <th>Nombre</th>
-        <th>Tiempo Estimado</th>
-        <th>Acciones</th>
-    </tr>
-
-    <?php foreach($rutas as $ruta): ?>
-
-    <tr>
-
-        <td><?= $ruta['id'] ?></td>
-
-        <td><?= $ruta['nombre'] ?></td>
-
-        <td><?= $ruta['tiempo_estimado'] ?> min</td>
-
-        <td>
-
-            <a href="/rutas/edit/<?= $ruta['id'] ?>">
-                Editar
-            </a>
-
-            |
-
-            <a href="/rutas/delete/<?= $ruta['id'] ?>"
-               onclick="return confirm('¿Eliminar ruta?')">
-                Eliminar
-            </a>
-
-        </td>
-
-    </tr>
-
-    <?php endforeach; ?>
-
-</table>
-
-<a href="/">
-    Volver al Dashboard
-</a>
+<div class="card table-card">
+    <?php if (empty($rutas)): ?>
+        <div class="empty-state">
+            <i class="bi bi-signpost-split"></i>
+            Aún no hay rutas. <a href="<?= base_url('rutas/create') ?>">Crea la primera</a>.
+        </div>
+    <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Ruta</th>
+                        <th>Tiempo</th>
+                        <th>Estaciones</th>
+                        <th>Unidades</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($rutas as $ruta): ?>
+                    <?php [$codigo, $detalle] = ruta_partes($ruta['nombre']); ?>
+                    <tr>
+                        <td class="cell-wrap">
+                            <strong><?= esc($codigo) ?></strong>
+                            <?php if ($detalle !== ''): ?><div class="small text-muted"><?= esc($detalle) ?></div><?php endif; ?>
+                        </td>
+                        <td><?= (int) $ruta['tiempo_estimado'] ?> min</td>
+                        <td><?= (int) $ruta['total_estaciones'] ?></td>
+                        <td><?= (int) $ruta['total_unidades'] ?></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-outline-secondary btn-sm btn-icon" href="<?= base_url('ruta-recorrido/' . (int) $ruta['id']) ?>" title="Ver recorrido" aria-label="Ver recorrido">
+                                <i class="bi bi-map"></i>
+                            </a>
+                            <a class="btn btn-outline-primary btn-sm btn-icon" href="<?= base_url('rutas/edit/' . (int) $ruta['id']) ?>" title="Editar" aria-label="Editar ruta">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <button type="button" class="btn btn-outline-danger btn-sm btn-icon" title="Eliminar" aria-label="Eliminar ruta"
+                                data-eliminar="<?= base_url('rutas/delete/' . (int) $ruta['id']) ?>"
+                                data-mensaje="<?= esc('¿Eliminar la ruta «' . $ruta['nombre'] . '»? Esta acción no se puede deshacer.', 'attr') ?>">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+</div>
+<?= $this->endSection() ?>

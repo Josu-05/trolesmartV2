@@ -2,157 +2,159 @@
 
 namespace App\Controllers;
 
+use App\Libraries\FlotaService;
+use App\Models\EstacionModel;
 use App\Models\ReporteModel;
+use App\Models\RutaModel;
 use App\Models\UnidadModel;
+use App\Models\UsuarioModel;
 
 class DashboardController extends BaseController
 {
+    /** Estados que cuentan como incidencia abierta. */
+    private const ACTIVOS = ['Pendiente', 'En Proceso'];
+
     public function index()
     {
-        $reporteModel = new ReporteModel();
-        $unidadModel = new UnidadModel();
+        return esAdmin() ? $this->panelAdmin() : $this->panelUsuario();
+    }
 
-        // KPIs
+    private function panelAdmin()
+    {
+        $flota = new FlotaService();
+        $flota->sincronizar(); // registra las llegadas pendientes antes de contar
 
-        $data['totalReportes'] =
-            $reporteModel->countAll();
+        $reportes = new ReporteModel();
+        $unidades = new UnidadModel();
 
-        $data['reportesActivos'] =
-            $reporteModel
-                ->whereIn('estado', [
-                    'Pendiente',
-                    'En Proceso'
-                ])
-                ->countAllResults();
+        $data = [
+            'totalRutas'      => (new RutaModel())->countAll(),
+            'totalEstaciones' => (new EstacionModel())->countAll(),
+            'totalUsuarios'   => (new UsuarioModel())->countAll(),
+            'conteo'          => $reportes->conteoPorEstado(),
+            'totalUnidades'   => $unidades->countAll(),
+            'enServicio'      => $unidades->where('estado', 'En servicio')->countAllResults(),
+        ];
 
-        $data['pendientes'] =
-            $reporteModel
-                ->where('estado', 'Pendiente')
-                ->countAllResults();
-
-        $data['enProceso'] =
-            $reporteModel
-                ->where('estado', 'En Proceso')
-                ->countAllResults();
-
-        $data['resueltos'] =
-            $reporteModel
-                ->where('estado', 'Resuelto')
-                ->countAllResults();
-
-        // Reportes activos por estación
-
-        $data['reportesPorEstacion'] = $reporteModel
-            ->select('
-                estaciones.nombre,
-                COUNT(reportes.id) AS total_reportes
-            ')
-            ->join(
-                'estaciones',
-                'estaciones.id = reportes.estacion_id'
-            )
-            ->whereIn('reportes.estado', [
-                'Pendiente',
-                'En Proceso'
-            ])
-            ->groupBy('estaciones.id')
+        // Incidencias abiertas por estación (de mayor a menor)
+        $data['reportesPorEstacion'] = $reportes
+            ->select('estaciones.nombre, COUNT(reportes.id) AS total_reportes')
+            ->join('estaciones', 'estaciones.id = reportes.estacion_id')
+            ->whereIn('reportes.estado', self::ACTIVOS)
+            ->groupBy('estaciones.id, estaciones.nombre')
+            ->orderBy('total_reportes', 'DESC')
             ->findAll();
 
-        // Estación crítica (solo reportes activos)
+        $data['estacionCritica'] = $data['reportesPorEstacion'][0] ?? null;
 
-        $data['estacionCritica'] = $reporteModel
-            ->select('
-                estaciones.nombre,
-                COUNT(reportes.id) AS total_reportes
-            ')
-            ->join(
-                'estaciones',
-                'estaciones.id = reportes.estacion_id'
-            )
-            ->whereIn('reportes.estado', [
-                'Pendiente',
-                'En Proceso'
-            ])
-            ->groupBy('estaciones.id')
-            ->orderBy('total_reportes', 'DESC')
+        // Estación con más congestión abierta
+        $data['congestionCritica'] = $reportes
+            ->select('estaciones.id AS estacion_id, estaciones.nombre, COUNT(reportes.id) AS total_congestion')
+            ->join('estaciones', 'estaciones.id = reportes.estacion_id')
+            ->where('reportes.tipo', 'Congestión')
+            ->whereIn('reportes.estado', self::ACTIVOS)
+            ->groupBy('estaciones.id, estaciones.nombre')
+            ->orderBy('total_congestion', 'DESC')
             ->first();
 
-        // Últimos reportes
+        $data['despacho'] = $data['congestionCritica']
+            ? $this->despacho($flota, (int) $data['congestionCritica']['estacion_id'], (int) $data['congestionCritica']['total_congestion'])
+            : null;
 
-        $data['ultimosReportes'] = $reporteModel
-            ->select('
-                reportes.*,
-                usuarios.nombre AS usuario_nombre,
-                estaciones.nombre AS estacion_nombre
-            ')
-            ->join(
-                'usuarios',
-                'usuarios.id = reportes.usuario_id'
-            )
-            ->join(
-                'estaciones',
-                'estaciones.id = reportes.estacion_id'
-            )
+        $data['ultimosReportes'] = $reportes
+            ->select('reportes.*, usuarios.nombre AS usuario_nombre, estaciones.nombre AS estacion_nombre')
+            ->join('usuarios', 'usuarios.id = reportes.usuario_id')
+            ->join('estaciones', 'estaciones.id = reportes.estacion_id')
             ->orderBy('reportes.id', 'DESC')
             ->limit(5)
             ->findAll();
 
-        // Congestión activa
+        // Flota en recorrido, con su avance calculado
+        $enRuta = $unidades
+            ->select('unidades.*, rutas.nombre AS ruta_nombre')
+            ->join('rutas', 'rutas.id = unidades.ruta_id')
+            ->where('unidades.estado', 'En servicio')
+            ->where('unidades.inicio_viaje IS NOT NULL', null, false)
+            ->orderBy('unidades.id', 'ASC')
+            ->findAll();
 
-        $data['congestionCritica'] = $reporteModel
-            ->select('
-                estaciones.nombre,
-                COUNT(reportes.id) AS total_congestion
-            ')
-            ->join(
-                'estaciones',
-                'estaciones.id = reportes.estacion_id'
-            )
-            ->where('tipo', 'Congestión')
-            ->whereIn('reportes.estado', [
-                'Pendiente',
-                'En Proceso'
-            ])
-            ->groupBy('estaciones.id')
-            ->orderBy('total_congestion', 'DESC')
-            ->first();
+        foreach ($enRuta as &$unidad) {
+            $unidad['viaje'] = $flota->infoViaje($unidad);
+        }
+        unset($unidad);
 
-        // Expresos disponibles
+        $data['flotaEnRuta'] = array_values(array_filter($enRuta, static fn (array $u): bool => $u['viaje'] !== null));
 
-        $data['expresosDisponibles'] = $unidadModel
-            ->where('tipo', 'Expreso')
-            ->where('estado', 'Disponible')
+        $data['expresosDisponibles'] = $unidades
+            ->select('unidades.*, ea.nombre AS estacion_actual_nombre')
+            ->join('estaciones ea', 'ea.id = unidades.estacion_actual_id')
+            ->where('unidades.tipo', 'Expreso')
+            ->where('unidades.estado', 'Disponible')
+            ->orderBy('unidades.id', 'ASC')
             ->findAll();
 
         return view('dashboard', $data);
     }
 
-    public function activarExpreso($id)
+    private function panelUsuario()
     {
-        $unidadModel = new UnidadModel();
+        $reportes = new ReporteModel();
 
-        $unidadModel->update($id, [
-            'estado' => 'Activo'
-        ]);
+        $data = [
+            'conteo'          => $reportes->conteoPorEstado(usuarioId()),
+            'ultimosReportes' => $reportes
+                ->select('reportes.*, estaciones.nombre AS estacion_nombre')
+                ->join('estaciones', 'estaciones.id = reportes.estacion_id')
+                ->where('reportes.usuario_id', usuarioId())
+                ->orderBy('reportes.id', 'DESC')
+                ->limit(3)
+                ->findAll(),
+        ];
 
-        return redirect()->to('/')
-            ->with(
-                'success',
-                'Expreso activado correctamente'
-            );
+        return view('dashboard', $data);
     }
 
-    public function testTiDB()
+    /**
+     * Envía a la estación congestionada los expresos que faltan según la recomendación
+     * (solo admin, por POST). La cantidad se recalcula aquí; no se toma del formulario.
+     */
+    public function enviarExpresos()
     {
-        $db = \Config\Database::connect('tidb');
+        $estacionId = (int) $this->request->getPost('estacion_id');
 
-        $query = $db->query("
-            SELECT nombre
-            FROM usuarios
-        ");
+        $totalCongestion = (new ReporteModel())
+            ->where('estacion_id', $estacionId)
+            ->where('tipo', 'Congestión')
+            ->whereIn('estado', self::ACTIVOS)
+            ->countAllResults();
 
-        echo '<pre>';
-        print_r($query->getResultArray());
-        echo '</pre>';
+        $flota    = new FlotaService();
+        $despacho = $this->despacho($flota, $estacionId, $totalCongestion);
+
+        if ($despacho['faltan'] < 1) {
+            return redirect()->to('/')->with('error', 'No hace falta enviar más expresos a esa estación.');
+        }
+
+        $resultado = $flota->enviarExpresos($estacionId, $despacho['faltan']);
+
+        return redirect()->to('/')->with($resultado['ok'] ? 'success' : 'error', $resultado['mensaje']);
+    }
+
+    /**
+     * Estado del despacho de expresos para una estación congestionada.
+     * Recomendación: 5 o más reportes activos = 1 expreso; 10 o más = 2 expresos.
+     */
+    private function despacho(FlotaService $flota, int $estacionId, int $totalCongestion): array
+    {
+        $recomendados = $totalCongestion >= 10 ? 2 : ($totalCongestion >= 5 ? 1 : 0);
+        $enCamino     = $recomendados > 0 ? $flota->expresosEnCamino($estacionId) : 0;
+
+        return [
+            'recomendados' => $recomendados,
+            'enCamino'     => $enCamino,
+            'faltan'       => max(0, $recomendados - $enCamino),
+            'puedenLlegar' => $recomendados > 0 ? count($flota->opcionesExpreso($estacionId)) : 0,
+            'disponibles'  => count($flota->expresosDisponibles()),
+        ];
     }
 }

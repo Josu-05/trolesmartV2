@@ -1,120 +1,52 @@
-<!DOCTYPE html>
-<html lang="es">
+<?= $this->extend('layouts/main') ?>
 
-<head>
+<?= $this->section('title') ?>Recorrido<?= $this->endSection() ?>
 
-    <meta charset="UTF-8">
+<?= $this->section('content') ?>
+<?php
+[$codigo, $detalle] = ruta_partes($ruta['nombre']);
+$total    = count($paradas);
+$volver   = esAdmin() ? base_url('rutas') : base_url('consultar-rutas');
+$etiqueta = esAdmin() ? 'Volver a rutas' : 'Todas las rutas';
+?>
+<?= page_head($codigo, $detalle, '<a class="btn btn-light" href="' . $volver . '"><i class="bi bi-arrow-left me-1"></i>' . $etiqueta . '</a>') ?>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1">
-
-    <title>
-        Recorrido de Ruta
-    </title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-</head>
-
-<body class="bg-light">
-
-    <nav class="navbar navbar-dark bg-primary shadow">
-
-        <div class="container-fluid">
-
-            <span class="navbar-brand">
-
-                🗺️ Recorrido de la Ruta
-
-            </span>
-
-            <a
-                href="/consultar-rutas"
-                class="btn btn-light">
-
-                Volver
-
-            </a>
-
-        </div>
-
-    </nav>
-
-    <div class="container mt-4">
-
-        <div class="card shadow">
-
-            <div class="card-header bg-primary text-white">
-
-                Estaciones del Recorrido
-
-            </div>
-
-            <div class="card-body">
-
-                <?php if(empty($paradas)): ?>
-
-                    <div class="alert alert-warning">
-
-                        No existen estaciones registradas para esta ruta.
-
-                    </div>
-
-                <?php else: ?>
-
-                    <div class="list-group">
-
-                        <?php foreach($paradas as $index => $parada): ?>
-
-                            <div
-                                class="list-group-item">
-
-                                <div class="d-flex align-items-center">
-
-                                    <span
-                                        class="badge bg-primary me-3">
-
-                                        <?= $index + 1 ?>
-
-                                    </span>
-
-                                    <strong>
-
-                                        <?= $parada['estacion_nombre'] ?>
-
-                                    </strong>
-
-                                </div>
-
-                            </div>
-
+<?php if ($total === 0): ?>
+    <div class="alert alert-warning">Esta ruta todavía no tiene estaciones asignadas.</div>
+<?php else: ?>
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-body p-4">
+                    <ol class="linea">
+                        <?php foreach ($paradas as $i => $parada): ?>
+                            <li class="parada<?= ($i === 0 || $i === $total - 1) ? ' terminal' : '' ?>">
+                                <span class="punto"></span>
+                                <strong><?= esc($parada['estacion_nombre']) ?></strong>
+                                <small><?= esc($parada['estacion_ubicacion']) ?></small>
+                            </li>
                         <?php endforeach; ?>
-
-                    </div>
-
-                <?php endif; ?>
-
+                    </ol>
+                </div>
             </div>
-
         </div>
 
-        <div class="mt-3">
-
-            <a
-                href="/consultar-rutas"
-                class="btn btn-secondary">
-
-                ← Volver a Rutas
-
-            </a>
-
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body">
+                    <dl class="mb-0">
+                        <dt class="text-muted small fw-semibold">Sale de</dt>
+                        <dd class="fw-bold"><?= esc($paradas[0]['estacion_nombre']) ?></dd>
+                        <dt class="text-muted small fw-semibold">Llega a</dt>
+                        <dd class="fw-bold"><?= esc($paradas[$total - 1]['estacion_nombre']) ?></dd>
+                        <dt class="text-muted small fw-semibold">Paradas</dt>
+                        <dd class="fw-bold"><?= $total ?></dd>
+                        <dt class="text-muted small fw-semibold">Tiempo estimado</dt>
+                        <dd class="fw-bold mb-0"><?= (int) $ruta['tiempo_estimado'] ?> minutos</dd>
+                    </dl>
+                </div>
+            </div>
         </div>
-
     </div>
-
-</body>
-
-</html>
+<?php endif; ?>
+<?= $this->endSection() ?>
