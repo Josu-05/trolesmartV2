@@ -17,7 +17,7 @@ class UnidadController extends BaseController
 
         $unidades = (new UnidadModel())
             ->select('unidades.*, rutas.nombre AS ruta_nombre, eb.nombre AS estacion_base_nombre, ea.nombre AS estacion_actual_nombre')
-            ->join('rutas', 'rutas.id = unidades.ruta_id')
+            ->join('rutas', 'rutas.id = unidades.ruta_id', 'left')
             ->join('estaciones eb', 'eb.id = unidades.estacion_base_id')
             ->join('estaciones ea', 'ea.id = unidades.estacion_actual_id')
             ->orderBy('unidades.id', 'ASC')
@@ -97,8 +97,11 @@ class UnidadController extends BaseController
 
         $data           = $this->catalogos();
         $data['unidad'] = $unidad;
-        $data['viaje']  = $flota->infoViaje($unidad);
+        $data['viaje']   = $flota->infoViaje($unidad);
         $data['enViaje'] = $data['viaje'] !== null;
+
+        $ruta = $data['enViaje'] && $unidad['ruta_id'] ? (new RutaModel())->find((int) $unidad['ruta_id']) : null;
+        $data['rutaNombre'] = $ruta['nombre'] ?? '';
 
         return view('unidades/edit', $data);
     }
@@ -132,6 +135,7 @@ class UnidadController extends BaseController
                 // Sacarla de servicio cancela el recorrido: queda en la última estación por la que pasó
                 $cambios['estado']                 = $datos['estado'];
                 $cambios['estacion_actual_id']     = $flota->cancelarViaje($unidad);
+                $cambios['ruta_id']                = null;
                 $cambios['inicio_viaje']           = null;
                 $cambios['estacion_destino_id']    = null;
                 $cambios['estacion_congestion_id'] = null;
@@ -178,7 +182,6 @@ class UnidadController extends BaseController
     private function catalogos(): array
     {
         return [
-            'rutas'      => (new RutaModel())->orderBy('id', 'ASC')->findAll(),
             'estaciones' => (new EstacionModel())->orderBy('nombre', 'ASC')->findAll(),
         ];
     }
@@ -196,7 +199,6 @@ class UnidadController extends BaseController
             'tipo'               => ['label' => 'Tipo', 'rules' => 'required|in_list[' . implode(',', UnidadModel::TIPOS) . ']'],
             'capacidad'          => ['label' => 'Capacidad', 'rules' => 'required|is_natural_no_zero|less_than_equal_to[300]'],
             'estado'             => ['label' => 'Estado', 'rules' => 'required|in_list[' . implode(',', UnidadModel::ESTADOS) . ']'],
-            'ruta_id'            => ['label' => 'Ruta', 'rules' => 'required|is_natural_no_zero|is_not_unique[rutas.id]'],
             'estacion_base_id'   => ['label' => 'Estación base', 'rules' => 'required|is_natural_no_zero|is_not_unique[estaciones.id]'],
             'estacion_actual_id' => ['label' => 'Estación actual', 'rules' => 'required|is_natural_no_zero|is_not_unique[estaciones.id]'],
         ];
@@ -220,7 +222,6 @@ class UnidadController extends BaseController
             'tipo'               => trim((string) $post->getPost('tipo')),
             'capacidad'          => trim((string) $post->getPost('capacidad')),
             'estado'             => trim((string) $post->getPost('estado')),
-            'ruta_id'            => trim((string) $post->getPost('ruta_id')),
             'estacion_base_id'   => trim((string) $post->getPost('estacion_base_id')),
             'estacion_actual_id' => trim((string) $post->getPost('estacion_actual_id')),
         ];

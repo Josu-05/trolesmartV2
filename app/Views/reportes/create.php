@@ -11,7 +11,16 @@
     <div class="card-body p-4">
         <?= ui_select('estacion_id', 'Estación', array_column($estaciones, 'nombre', 'id'), ui_old('estacion_id'), ['required' => true], 'Selecciona una estación') ?>
 
-        <?= ui_select('tipo', 'Tipo de problema', ui_lista(\App\Models\ReporteModel::TIPOS), ui_old('tipo'), ['required' => true], 'Selecciona el tipo') ?>
+        <?= ui_select('tipo', 'Tipo de problema', ui_lista(\App\Models\ReporteModel::TIPOS), ui_old('tipo'), [
+            'required'        => true,
+            'data-con-sentido' => implode(',', \App\Models\ReporteModel::TIPOS_CON_SENTIDO),
+        ], 'Selecciona el tipo') ?>
+
+        <!-- Solo aplica a los tipos que dependen de la dirección (congestión, retraso) -->
+        <div id="grupoSentido">
+            <?= ui_select('sentido', 'Sentido', ui_lista(\App\Models\ReporteModel::SENTIDOS), ui_old('sentido'), ['required' => true], 'Selecciona el sentido') ?>
+            <div class="form-text mb-3" style="margin-top: -.5rem">Indica hacia dónde viajan las unidades afectadas. Una estación se usa en los dos sentidos.</div>
+        </div>
 
         <?= ui_campo('descripcion', 'Descripción', ui_old('descripcion'), [
             'type'        => 'textarea',

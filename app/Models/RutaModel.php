@@ -6,11 +6,14 @@ use CodeIgniter\Model;
 
 class RutaModel extends Model
 {
+    public const SENTIDOS = ['Norte-Sur', 'Sur-Norte'];
+
     protected $table      = 'rutas';
     protected $primaryKey = 'id';
 
     protected $allowedFields = [
         'nombre',
+        'sentido',
         'tiempo_estimado',
     ];
 

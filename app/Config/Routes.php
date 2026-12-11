@@ -63,7 +63,12 @@ $routes->group('', ['filter' => 'admin'], static function ($routes) {
     $routes->get('unidades/edit/(:num)', 'UnidadController::edit/$1');
     $routes->post('unidades/update/(:num)', 'UnidadController::update/$1');
     $routes->post('unidades/delete/(:num)', 'UnidadController::delete/$1');
-    $routes->post('expresos/enviar', 'DashboardController::enviarExpresos');
+    $routes->post('expresos/enviar-congestion', 'DashboardController::enviarExpresos');
+
+    // Módulo de expresos
+    $routes->get('expresos', 'ExpresoController::index');
+    $routes->post('expresos/reubicar/(:num)', 'ExpresoController::reubicar/$1');
+    $routes->post('expresos/enviar/(:num)', 'ExpresoController::enviar/$1');
 
     // Asignación ruta - estación
     $routes->get('ruta-estacion', 'RutaEstacionController::index');

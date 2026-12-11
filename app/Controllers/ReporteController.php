@@ -7,12 +7,15 @@ use App\Models\ReporteModel;
 
 class ReporteController extends BaseController
 {
-    /** Gestión de incidencias (solo admin). Admite ?estado=Pendiente|En Proceso|Resuelto */
+    /** Gestión de incidencias (solo admin). Admite ?estado=Pendiente|En Proceso|Resuelto y ?sentido=Norte-Sur|Sur-Norte */
     public function index()
     {
         $modelo = new ReporteModel();
         $estado = (string) $this->request->getGet('estado');
         $estado = in_array($estado, ReporteModel::ESTADOS, true) ? $estado : '';
+
+        $sentido = (string) $this->request->getGet('sentido');
+        $sentido = in_array($sentido, ReporteModel::SENTIDOS, true) ? $sentido : '';
 
         $conteo = $modelo->conteoPorEstado();
 
@@ -25,10 +28,16 @@ class ReporteController extends BaseController
             $modelo->where('reportes.estado', $estado);
         }
 
+        if ($sentido !== '') {
+            $modelo->where('reportes.sentido', $sentido);
+        }
+
         $data = [
             'reportes'     => $modelo->orderBy('reportes.id', 'DESC')->findAll(),
             'estados'      => ReporteModel::ESTADOS,
             'estadoActual' => $estado,
+            'sentidoActual' => $sentido,
+            'sentidos'     => ReporteModel::SENTIDOS,
             'conteo'       => $conteo,
         ];
 
@@ -47,12 +56,19 @@ class ReporteController extends BaseController
         $datos = [
             'estacion_id' => trim((string) $this->request->getPost('estacion_id')),
             'tipo'        => trim((string) $this->request->getPost('tipo')),
+            'sentido'     => trim((string) $this->request->getPost('sentido')),
             'descripcion' => trim((string) $this->request->getPost('descripcion')),
         ];
+
+        // El sentido es obligatorio solo en los tipos que dependen de la dirección (congestión, retraso)
+        $exigeSentido = in_array($datos['tipo'], ReporteModel::TIPOS_CON_SENTIDO, true);
 
         $reglas = [
             'estacion_id' => ['label' => 'Estación', 'rules' => 'required|is_natural_no_zero|is_not_unique[estaciones.id]'],
             'tipo'        => ['label' => 'Tipo de reporte', 'rules' => 'required|in_list[' . implode(',', ReporteModel::TIPOS) . ']'],
+            'sentido'     => ['label' => 'Sentido', 'rules' => $exigeSentido
+                ? 'required|in_list[' . implode(',', ReporteModel::SENTIDOS) . ']'
+                : 'permit_empty'],
             'descripcion' => ['label' => 'Descripción', 'rules' => 'required|min_length[10]|max_length[1000]'],
         ];
 
@@ -64,6 +80,7 @@ class ReporteController extends BaseController
             'usuario_id'  => usuarioId(),
             'estacion_id' => (int) $datos['estacion_id'],
             'tipo'        => $datos['tipo'],
+            'sentido'     => $exigeSentido ? $datos['sentido'] : null,
             'descripcion' => $datos['descripcion'],
             'estado'      => 'Pendiente',
         ]);

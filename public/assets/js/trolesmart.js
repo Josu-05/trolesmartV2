@@ -81,6 +81,22 @@
         sel.addEventListener('change', function () { sel.form.submit(); });
     });
 
+    // Reporte: el campo Sentido solo aplica a los tipos indicados en data-con-sentido del selector de tipo
+    var selTipo = document.getElementById('f_tipo');
+    var grupoSentido = document.getElementById('grupoSentido');
+    var campoSentido = document.getElementById('f_sentido');
+    if (selTipo && grupoSentido && campoSentido) {
+        var tiposConSentido = (selTipo.getAttribute('data-con-sentido') || '').split(',');
+        var actualizarSentido = function () {
+            var aplica = tiposConSentido.indexOf(selTipo.value) !== -1;
+            grupoSentido.hidden = !aplica;
+            campoSentido.required = aplica;
+            campoSentido.disabled = !aplica;
+        };
+        selTipo.addEventListener('change', actualizarSentido);
+        actualizarSentido();
+    }
+
     // Seguimiento de flota: refresca el avance de las unidades en recorrido cada 30 s, sin recargar.
     // Contenedor: [data-flota-url]; cada unidad: [data-viaje-id] con hijos [data-campo].
     var flota = document.querySelector('[data-flota-url]');

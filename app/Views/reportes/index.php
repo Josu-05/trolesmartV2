@@ -5,20 +5,37 @@
 <?= $this->section('content') ?>
 <?= page_head('Reportes', 'Incidencias enviadas por los ciudadanos. Cambia su estado a medida que avances.') ?>
 
+<?php
+// Enlaces de filtro que conservan el otro filtro activo
+$url = static function (string $estado, string $sentido): string {
+    $q = array_filter(['estado' => $estado, 'sentido' => $sentido], static fn (string $v): bool => $v !== '');
+
+    return base_url('reportes') . ($q !== [] ? '?' . http_build_query($q) : '');
+};
+?>
 <nav class="chips" aria-label="Filtrar por estado">
-    <a class="chip<?= $estadoActual === '' ? ' active' : '' ?>" href="<?= base_url('reportes') ?>">
+    <a class="chip<?= $estadoActual === '' ? ' active' : '' ?>" href="<?= $url('', $sentidoActual) ?>">
         Todos <small><?= (int) $conteo['total'] ?></small>
     </a>
     <?php foreach ($estados as $estado): ?>
-        <a class="chip<?= $estadoActual === $estado ? ' active' : '' ?>" href="<?= base_url('reportes') . '?estado=' . rawurlencode($estado) ?>">
+        <a class="chip<?= $estadoActual === $estado ? ' active' : '' ?>" href="<?= $url($estado, $sentidoActual) ?>">
             <?= esc($estado) ?> <small><?= (int) $conteo[$estado] ?></small>
+        </a>
+    <?php endforeach; ?>
+</nav>
+
+<nav class="chips" aria-label="Filtrar por sentido">
+    <a class="chip<?= $sentidoActual === '' ? ' active' : '' ?>" href="<?= $url($estadoActual, '') ?>">Todos los sentidos</a>
+    <?php foreach ($sentidos as $sentido): ?>
+        <a class="chip<?= $sentidoActual === $sentido ? ' active' : '' ?>" href="<?= $url($estadoActual, $sentido) ?>">
+            <?= esc($sentido) ?>
         </a>
     <?php endforeach; ?>
 </nav>
 
 <div class="card table-card">
     <?php if (empty($reportes)): ?>
-        <div class="empty-state"><i class="bi bi-clipboard-check"></i>No hay reportes<?= $estadoActual !== '' ? ' con este estado' : '' ?>.</div>
+        <div class="empty-state"><i class="bi bi-clipboard-check"></i>No hay reportes<?= ($estadoActual !== '' || $sentidoActual !== '') ? ' con esos filtros' : '' ?>.</div>
     <?php else: ?>
         <div class="table-responsive">
             <table class="table table-hover align-middle">
@@ -29,6 +46,7 @@
                         <th>Usuario</th>
                         <th>Estación</th>
                         <th>Tipo</th>
+                        <th>Sentido</th>
                         <th>Descripción</th>
                         <th>Estado</th>
                         <th>Cambiar estado</th>
@@ -42,6 +60,7 @@
                         <td><?= esc($reporte['usuario_nombre']) ?></td>
                         <td><?= esc($reporte['estacion_nombre']) ?></td>
                         <td><?= esc($reporte['tipo']) ?></td>
+                        <td><?= badge_sentido($reporte['sentido'] ?? null) ?></td>
                         <td class="cell-wrap"><?= esc($reporte['descripcion']) ?></td>
                         <td><?= badge_reporte($reporte['estado']) ?></td>
                         <td>

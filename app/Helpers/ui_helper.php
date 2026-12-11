@@ -81,6 +81,20 @@ if (! function_exists('badge_unidad')) {
     }
 }
 
+if (! function_exists('badge_sentido')) {
+    /** Sentido de una ruta o reporte; vacío = sin especificar. */
+    function badge_sentido(?string $sentido): string
+    {
+        if ($sentido === null || $sentido === '') {
+            return '<span class="text-muted">—</span>';
+        }
+
+        $icono = $sentido === 'Norte-Sur' ? 'bi-arrow-down' : 'bi-arrow-up';
+
+        return '<span class="badge text-bg-light border"><i class="bi ' . $icono . ' me-1"></i>' . esc($sentido) . '</span>';
+    }
+}
+
 // ---------------------------------------------------------------------
 // Navegación y encabezados
 // ---------------------------------------------------------------------

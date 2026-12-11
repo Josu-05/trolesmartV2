@@ -37,7 +37,7 @@ class FlotaService
     // ------------------------------------------------------------------
 
     /**
-     * @return array<int, array{id:int, nombre:string, tiempo:int, paradas:array}>
+     * @return array<int, array{id:int, nombre:string, tiempo:int, sentido:?string, paradas:array}>
      *         Cada parada: estacion_id, orden, nombre, es_terminal
      */
     private function rutas(): array
@@ -47,7 +47,7 @@ class FlotaService
         }
 
         $filas = $this->db->table('ruta_estacion re')
-            ->select('re.ruta_id, re.estacion_id, re.orden, e.nombre, e.es_terminal, r.nombre AS ruta_nombre, r.tiempo_estimado')
+            ->select('re.ruta_id, re.estacion_id, re.orden, e.nombre, e.es_terminal, r.nombre AS ruta_nombre, r.tiempo_estimado, r.sentido')
             ->join('estaciones e', 'e.id = re.estacion_id')
             ->join('rutas r', 'r.id = re.ruta_id')
             ->orderBy('re.ruta_id', 'ASC')
@@ -64,6 +64,7 @@ class FlotaService
                 'id'      => $id,
                 'nombre'  => $fila['ruta_nombre'],
                 'tiempo'  => (int) $fila['tiempo_estimado'],
+                'sentido' => $fila['sentido'],
                 'paradas' => [],
             ];
 
@@ -217,6 +218,7 @@ class FlotaService
                     'estado'                 => 'Disponible',
                     'estacion_actual_id'     => $destino,
                     'estacion_base_id'       => $destino,
+                    'ruta_id'                => null,
                     'inicio_viaje'           => null,
                     'estacion_destino_id'    => null,
                     'estacion_congestion_id' => null,
@@ -267,6 +269,10 @@ class FlotaService
             return ['ok' => false, 'mensaje' => 'La unidad ya no existe.'];
         }
 
+        if ($unidad['tipo'] === 'Expreso') {
+            return ['ok' => false, 'mensaje' => 'Los expresos se envían desde el módulo Expresos o desde el Panel por congestión.'];
+        }
+
         if ($unidad['estado'] !== 'Disponible' || ! empty($unidad['inicio_viaje'])) {
             return ['ok' => false, 'mensaje' => 'La unidad ' . $unidad['codigo'] . ' no está disponible para salir.'];
         }
@@ -308,7 +314,7 @@ class FlotaService
     }
 
     // ------------------------------------------------------------------
-    // Expresos por congestión
+    // Expresos (enviados por congestión o a mano)
     // ------------------------------------------------------------------
 
     /** Expresos que están Disponibles y no tienen un recorrido en curso. */
@@ -324,36 +330,18 @@ class FlotaService
     }
 
     /**
-     * Expresos disponibles que sí pueden llegar a la estación, de más rápido a más lento.
-     * Un expreso puede llegar si alguna ruta pasa por su estación actual y, más adelante, por la congestionada.
+     * Expresos disponibles que sí pueden llegar a la estación (en el sentido indicado, si se da),
+     * del más rápido al más lento. Puede llegar si una ruta pasa por su estación actual y, más
+     * adelante, por la congestionada.
      *
      * @return array<int, array{unidad:array, ruta_id:int, pasos:int, destino_id:int}>
      */
-    public function opcionesExpreso(int $estacionId): array
+    public function opcionesExpreso(int $estacionId, ?string $sentido = null): array
     {
         $opciones = [];
 
         foreach ($this->expresosDisponibles() as $unidad) {
-            $mejor = null;
-
-            foreach ($this->rutas() as $ruta) {
-                $ids = array_column($ruta['paradas'], 'estacion_id');
-                $i   = array_search((int) $unidad['estacion_actual_id'], $ids, true);
-                $x   = array_search($estacionId, $ids, true);
-
-                if ($i === false || $x === false || $x <= $i) {
-                    continue;
-                }
-
-                if ($mejor === null || ($x - $i) < $mejor['pasos']) {
-                    $mejor = [
-                        'unidad'     => $unidad,
-                        'ruta_id'    => $ruta['id'],
-                        'pasos'      => $x - $i,
-                        'destino_id' => $this->destinoTrasCongestion($ruta['paradas'], $x),
-                    ];
-                }
-            }
+            $mejor = $this->mejorRuta($unidad, $estacionId, $sentido);
 
             if ($mejor !== null) {
                 $opciones[] = $mejor;
@@ -365,10 +353,41 @@ class FlotaService
         return $opciones;
     }
 
-    /** Terminal más cercana desde la congestión, en el mismo sentido; si no hay, el final de la ruta. */
-    private function destinoTrasCongestion(array $paradas, int $idxCongestion): int
+    /** Ruta con menos paradas desde donde está el expreso hasta la estación; null si ninguna llega. */
+    private function mejorRuta(array $unidad, int $estacionId, ?string $sentido): ?array
     {
-        for ($k = $idxCongestion; $k < count($paradas); $k++) {
+        $mejor = null;
+
+        foreach ($this->rutas() as $ruta) {
+            if ($sentido !== null && $ruta['sentido'] !== $sentido) {
+                continue;
+            }
+
+            $ids = array_column($ruta['paradas'], 'estacion_id');
+            $i   = array_search((int) $unidad['estacion_actual_id'], $ids, true);
+            $x   = array_search($estacionId, $ids, true);
+
+            if ($i === false || $x === false || $x <= $i) {
+                continue;
+            }
+
+            if ($mejor === null || ($x - $i) < $mejor['pasos']) {
+                $mejor = [
+                    'unidad'     => $unidad,
+                    'ruta_id'    => $ruta['id'],
+                    'pasos'      => $x - $i,
+                    'destino_id' => $this->destinoTrasCongestion($ruta['paradas'], $x),
+                ];
+            }
+        }
+
+        return $mejor;
+    }
+
+    /** Terminal más cercana desde la estación objetivo, en el mismo sentido; si no hay, el final de la ruta. */
+    private function destinoTrasCongestion(array $paradas, int $idxObjetivo): int
+    {
+        for ($k = $idxObjetivo; $k < count($paradas); $k++) {
             if ($paradas[$k]['es_terminal']) {
                 return $paradas[$k]['estacion_id'];
             }
@@ -378,7 +397,7 @@ class FlotaService
     }
 
     /** Expresos que todavía van rumbo a esa estación (los que ya pasaron por ella no cuentan). */
-    public function expresosEnCamino(int $estacionId): int
+    public function expresosEnCamino(int $estacionId, ?string $sentido = null): int
     {
         $expresos = $this->db->table('unidades')
             ->where('tipo', 'Expreso')
@@ -391,6 +410,12 @@ class FlotaService
         $total = 0;
 
         foreach ($expresos as $unidad) {
+            $ruta = $this->rutas()[(int) $unidad['ruta_id']] ?? null;
+
+            if ($sentido !== null && ($ruta['sentido'] ?? null) !== $sentido) {
+                continue;
+            }
+
             $calculo = $this->calcular($unidad);
 
             if ($calculo['llego']) {
@@ -408,22 +433,22 @@ class FlotaService
     }
 
     /**
-     * Envía hasta $cantidad expresos a la estación congestionada.
+     * Envía hasta $cantidad expresos a la estación congestionada, por rutas del sentido indicado.
      *
      * @return array{ok:bool, enviados:int, mensaje:string}
      */
-    public function enviarExpresos(int $estacionId, int $cantidad): array
+    public function enviarExpresos(int $estacionId, ?string $sentido, int $cantidad): array
     {
-        $estacion = $this->db->table('estaciones')->where('id', $estacionId)->get()->getRowArray();
+        $this->sincronizar();
 
-        if (! $estacion) {
+        $nombre = $this->nombreEstacion($estacionId);
+
+        if ($nombre === '') {
             return ['ok' => false, 'enviados' => 0, 'mensaje' => 'La estación ya no existe.'];
         }
 
-        $this->sincronizar();
-
         $disponibles = count($this->expresosDisponibles());
-        $opciones    = $this->opcionesExpreso($estacionId);
+        $opciones    = $this->opcionesExpreso($estacionId, $sentido);
 
         if ($opciones === []) {
             return [
@@ -432,7 +457,8 @@ class FlotaService
                 'mensaje'  => $disponibles === 0
                     ? 'No hay expresos disponibles.'
                     : 'Hay ' . $disponibles . ($disponibles === 1 ? ' expreso disponible' : ' expresos disponibles')
-                        . ', pero ninguno puede llegar a «' . $estacion['nombre'] . '». Reubica uno en una terminal con acceso desde Unidades.',
+                        . ', pero ninguno puede llegar a «' . $nombre . '»' . ($sentido ? ' en sentido ' . $sentido : '')
+                        . '. Reubica uno en una terminal con acceso desde el módulo Expresos.',
             ];
         }
 
@@ -440,49 +466,107 @@ class FlotaService
         $enviados = 0;
 
         foreach (array_slice($opciones, 0, max(1, $cantidad)) as $opcion) {
-            $unidad = $opcion['unidad'];
-            $ruta   = $this->rutas()[$opcion['ruta_id']];
-
-            $this->db->table('unidades')
-                ->where('id', (int) $unidad['id'])
-                ->where('estado', 'Disponible')
-                ->update([
-                    'estado'                 => 'En servicio',
-                    'ruta_id'                => $opcion['ruta_id'],
-                    'inicio_viaje'           => date('Y-m-d H:i:s'),
-                    'estacion_destino_id'    => $opcion['destino_id'],
-                    'estacion_congestion_id' => $estacionId,
-                ]);
-
-            if ($this->db->affectedRows() < 1) {
-                continue;
+            if ($this->despachar($opcion, $estacionId)) {
+                $enviados++;
+                $detalle[] = $opcion['unidad']['codigo'] . $this->describirDestino($opcion, $estacionId);
             }
-
-            $enviados++;
-            $nombreDestino = '';
-
-            foreach ($ruta['paradas'] as $parada) {
-                if ($parada['estacion_id'] === $opcion['destino_id']) {
-                    $nombreDestino = $parada['nombre'];
-                }
-            }
-
-            $detalle[] = $unidad['codigo'] . ($opcion['destino_id'] === $estacionId
-                ? ' (termina allí)'
-                : ' (luego seguirá hasta «' . $nombreDestino . '»)');
         }
 
         if ($enviados === 0) {
             return ['ok' => false, 'enviados' => 0, 'mensaje' => 'Los expresos ya fueron asignados a otro recorrido.'];
         }
 
-        $mensaje = 'En camino directo a «' . $estacion['nombre'] . '»: ' . implode(', ', $detalle) . '.';
+        $mensaje = 'En camino directo a «' . $nombre . '»' . ($sentido ? ' (sentido ' . $sentido . ')' : '') . ': ' . implode(', ', $detalle) . '.';
 
         if ($enviados < $cantidad) {
             $mensaje .= ' No hay más expresos que puedan llegar.';
         }
 
         return ['ok' => true, 'enviados' => $enviados, 'mensaje' => $mensaje];
+    }
+
+    /**
+     * Envía un expreso concreto a cualquier estación, en el sentido elegido (envío manual del admin).
+     *
+     * @return array{ok:bool, mensaje:string}
+     */
+    public function enviarExpresoA(int $unidadId, int $estacionId, string $sentido): array
+    {
+        $this->sincronizar();
+
+        $unidad = $this->db->table('unidades')->where('id', $unidadId)->get()->getRowArray();
+
+        if (! $unidad || $unidad['tipo'] !== 'Expreso') {
+            return ['ok' => false, 'mensaje' => 'El expreso ya no existe.'];
+        }
+
+        if ($unidad['estado'] !== 'Disponible' || ! empty($unidad['inicio_viaje'])) {
+            return ['ok' => false, 'mensaje' => $unidad['codigo'] . ' no está disponible para salir.'];
+        }
+
+        $nombre = $this->nombreEstacion($estacionId);
+
+        if ($nombre === '') {
+            return ['ok' => false, 'mensaje' => 'La estación elegida no existe.'];
+        }
+
+        if ((int) $unidad['estacion_actual_id'] === $estacionId) {
+            return ['ok' => false, 'mensaje' => $unidad['codigo'] . ' ya está en «' . $nombre . '».'];
+        }
+
+        $opcion = $this->mejorRuta($unidad, $estacionId, $sentido);
+
+        if ($opcion === null) {
+            return [
+                'ok'      => false,
+                'mensaje' => 'Desde «' . $this->nombreEstacion((int) $unidad['estacion_actual_id']) . '» no hay una ruta en sentido '
+                    . $sentido . ' que llegue a «' . $nombre . '». Reubica el expreso en otra terminal o cambia el sentido.',
+            ];
+        }
+
+        if (! $this->despachar($opcion, $estacionId)) {
+            return ['ok' => false, 'mensaje' => $unidad['codigo'] . ' ya salió en otro recorrido.'];
+        }
+
+        return [
+            'ok'      => true,
+            'mensaje' => $unidad['codigo'] . ' en camino directo a «' . $nombre . '» (sentido ' . $sentido . ')'
+                . $this->describirDestino($opcion, $estacionId) . '.',
+        ];
+    }
+
+    /** Pone el expreso en servicio con su recorrido; false si otro proceso lo tomó antes. */
+    private function despachar(array $opcion, int $estacionId): bool
+    {
+        $this->db->table('unidades')
+            ->where('id', (int) $opcion['unidad']['id'])
+            ->where('estado', 'Disponible')
+            ->update([
+                'estado'                 => 'En servicio',
+                'ruta_id'                => $opcion['ruta_id'],
+                'inicio_viaje'           => date('Y-m-d H:i:s'),
+                'estacion_destino_id'    => $opcion['destino_id'],
+                'estacion_congestion_id' => $estacionId,
+            ]);
+
+        return $this->db->affectedRows() > 0;
+    }
+
+    /** " (luego seguirá hasta «X»)" o " (termina allí)". */
+    private function describirDestino(array $opcion, int $estacionId): string
+    {
+        if ($opcion['destino_id'] === $estacionId) {
+            return ' (termina allí)';
+        }
+
+        return ' (luego seguirá hasta «' . $this->nombreEstacion($opcion['destino_id']) . '»)';
+    }
+
+    private function nombreEstacion(int $id): string
+    {
+        $fila = $this->db->table('estaciones')->select('nombre')->where('id', $id)->get()->getRowArray();
+
+        return $fila['nombre'] ?? '';
     }
 
     private function nombreCorto(string $nombre): string

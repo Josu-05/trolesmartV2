@@ -108,6 +108,7 @@ class RutaController extends BaseController
     {
         return [
             'nombre'          => ['label' => 'Nombre', 'rules' => 'required|min_length[3]|max_length[100]'],
+            'sentido'         => ['label' => 'Sentido', 'rules' => 'required|in_list[' . implode(',', RutaModel::SENTIDOS) . ']'],
             'tiempo_estimado' => ['label' => 'Tiempo estimado', 'rules' => 'required|is_natural_no_zero|less_than_equal_to[600]'],
         ];
     }
@@ -116,6 +117,7 @@ class RutaController extends BaseController
     {
         return [
             'nombre'          => trim((string) $this->request->getPost('nombre')),
+            'sentido'         => trim((string) $this->request->getPost('sentido')),
             'tiempo_estimado' => trim((string) $this->request->getPost('tiempo_estimado')),
         ];
     }

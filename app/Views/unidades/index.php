@@ -44,7 +44,13 @@
                         <td><?= esc($unidad['tipo']) ?></td>
                         <td><?= (int) $unidad['capacidad'] ?></td>
                         <td><?= badge_unidad($unidad['estado']) ?></td>
-                        <td title="<?= esc($unidad['ruta_nombre'], 'attr') ?>"><?= esc(ruta_partes($unidad['ruta_nombre'])[0]) ?></td>
+                        <td>
+                            <?php if ($viaje): ?>
+                                <span title="<?= esc($unidad['ruta_nombre'] ?? '', 'attr') ?>"><?= esc(ruta_partes($unidad['ruta_nombre'] ?? '')[0]) ?></span>
+                            <?php else: ?>
+                                <span class="small text-muted"><?= $unidad['tipo'] === 'Expreso' ? 'Se asigna al enviarlo' : 'Se elige al salir' ?></span>
+                            <?php endif; ?>
+                        </td>
 
                         <td class="cell-posicion">
                             <?php if ($viaje): ?>
@@ -74,30 +80,37 @@
 
                         <td class="text-end text-nowrap">
                             <?php if (! $viaje && $unidad['estado'] === 'Disponible'): ?>
-                                <?php $opciones = $salidas[(int) $unidad['estacion_actual_id']] ?? []; ?>
-                                <?php if ($opciones !== []): ?>
-                                    <form method="post" action="<?= base_url('unidades/iniciar/' . (int) $unidad['id']) ?>" class="d-inline-flex gap-1 align-middle">
-                                        <?= csrf_field() ?>
-                                        <?php if (count($opciones) === 1): ?>
-                                            <input type="hidden" name="ruta_id" value="<?= (int) $opciones[0]['id'] ?>">
-                                        <?php else: ?>
-                                            <select name="ruta_id" class="form-select form-select-sm" style="width: auto"
-                                                    aria-label="Ruta para <?= esc($unidad['codigo'], 'attr') ?>">
-                                                <?php foreach ($opciones as $opcion): ?>
-                                                    <option value="<?= (int) $opcion['id'] ?>"><?= esc(ruta_partes($opcion['nombre'])[0]) ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        <?php endif; ?>
-                                        <button type="submit" class="btn btn-success btn-sm btn-icon" title="Iniciar recorrido" aria-label="Iniciar recorrido">
+                                <?php if ($unidad['tipo'] === 'Expreso'): ?>
+                                    <a class="btn btn-outline-warning btn-sm btn-icon" href="<?= base_url('expresos') ?>" title="Los expresos se envían desde el módulo Expresos" aria-label="Ir a Expresos">
+                                        <i class="bi bi-lightning-charge"></i>
+                                    </a>
+                                <?php else: ?>
+                                    <?php $opciones = $salidas[(int) $unidad['estacion_actual_id']] ?? []; ?>
+                                    <?php if ($opciones !== []): ?>
+                                        <form method="post" action="<?= base_url('unidades/iniciar/' . (int) $unidad['id']) ?>" class="d-inline-flex align-items-center gap-1 align-middle">
+                                            <?= csrf_field() ?>
+                                            <?php if (count($opciones) === 1): ?>
+                                                <input type="hidden" name="ruta_id" value="<?= (int) $opciones[0]['id'] ?>">
+                                                <span class="small text-muted">→ <?= esc(ruta_partes($opciones[0]['nombre'])[0]) ?></span>
+                                            <?php else: ?>
+                                                <select name="ruta_id" class="form-select form-select-sm" style="width: auto"
+                                                        aria-label="Ruta para <?= esc($unidad['codigo'], 'attr') ?>">
+                                                    <?php foreach ($opciones as $opcion): ?>
+                                                        <option value="<?= (int) $opcion['id'] ?>"><?= esc(ruta_partes($opcion['nombre'])[0]) ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            <?php endif; ?>
+                                            <button type="submit" class="btn btn-success btn-sm btn-icon" title="Iniciar recorrido" aria-label="Iniciar recorrido">
+                                                <i class="bi bi-play-fill"></i>
+                                            </button>
+                                        </form>
+                                    <?php else: ?>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm btn-icon" disabled
+                                                title="<?= esc('Desde ' . $unidad['estacion_actual_nombre'] . ' no sale ninguna ruta. Reubica la unidad en la estación donde empieza una ruta.', 'attr') ?>"
+                                                aria-label="Sin rutas disponibles desde esta estación">
                                             <i class="bi bi-play-fill"></i>
                                         </button>
-                                    </form>
-                                <?php else: ?>
-                                    <button type="button" class="btn btn-outline-secondary btn-sm btn-icon" disabled
-                                            title="<?= esc('Desde ' . $unidad['estacion_actual_nombre'] . ' no sale ninguna ruta. Reubica la unidad en la estación donde empieza una ruta.', 'attr') ?>"
-                                            aria-label="Sin rutas disponibles desde esta estación">
-                                        <i class="bi bi-play-fill"></i>
-                                    </button>
+                                    <?php endif; ?>
                                 <?php endif; ?>
                             <?php endif; ?>
 

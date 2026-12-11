@@ -14,6 +14,7 @@ $menu = $esAdmin
             ['estaciones', 'Estaciones', 'bi-geo-alt', ['estaciones']],
             ['ruta-estacion', 'Asignaciones', 'bi-diagram-3', ['ruta-estacion']],
             ['unidades', 'Unidades', 'bi-bus-front', ['unidades']],
+            ['expresos', 'Expresos', 'bi-lightning-charge', ['expresos']],
             ['reportes', 'Reportes', 'bi-exclamation-triangle', ['reportes']],
         ]],
     ]

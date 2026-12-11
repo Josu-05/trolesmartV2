@@ -120,7 +120,13 @@
                     <?php if ($congestionCritica): ?>
                         <?php $n = (int) $congestionCritica['total_congestion']; ?>
                         <h2 class="h5 mb-1"><?= esc($congestionCritica['nombre']) ?></h2>
-                        <p class="text-muted"><?= pluralizar($n, 'reporte de congestión', 'reportes de congestión') ?></p>
+                        <p class="mb-1"><?= badge_sentido($congestionCritica['sentido']) ?></p>
+                        <p class="text-muted">
+                            <?= pluralizar($n, 'reporte de congestión', 'reportes de congestión') ?>
+                            <?php if ($congestionCritica['sin_sentido'] > 0): ?>
+                                <br><small>Incluye <?= (int) $congestionCritica['sin_sentido'] ?> sin sentido especificado.</small>
+                            <?php endif; ?>
+                        </p>
 
                         <?php if ($despacho['recomendados'] === 0): ?>
                             <div class="alert alert-success mb-0">Operación normal.</div>
@@ -142,13 +148,14 @@
                                     <?= $despacho['disponibles'] === 0
                                         ? 'No hay expresos disponibles.'
                                         : 'Hay ' . pluralizar($despacho['disponibles'], 'expreso disponible', 'expresos disponibles')
-                                            . ', pero ninguno puede llegar a esta estación. Reubica uno en una terminal con acceso desde Unidades.' ?>
+                                            . ', pero ninguno puede llegar a esta estación en este sentido. Reubica uno en una terminal desde el módulo Expresos.' ?>
                                 </div>
                             <?php else: ?>
                                 <?php $enviar = min($despacho['faltan'], $despacho['puedenLlegar']); ?>
-                                <form method="post" action="<?= base_url('expresos/enviar') ?>">
+                                <form method="post" action="<?= base_url('expresos/enviar-congestion') ?>">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="estacion_id" value="<?= (int) $congestionCritica['estacion_id'] ?>">
+                                    <input type="hidden" name="sentido" value="<?= esc($congestionCritica['sentido'], 'attr') ?>">
                                     <button type="submit" class="btn btn-warning w-100 fw-semibold">
                                         <i class="bi bi-lightning-charge me-1"></i>Enviar <?= pluralizar($enviar, 'expreso', 'expresos') ?>
                                     </button>
@@ -217,7 +224,7 @@
             <div class="card table-card h-100">
                 <div class="card-header d-flex justify-content-between">
                     <span>Expresos disponibles</span>
-                    <a href="<?= base_url('unidades') ?>" class="small fw-normal">Reubicar en Unidades</a>
+                    <a href="<?= base_url('expresos') ?>" class="small fw-normal">Ir a Expresos</a>
                 </div>
                 <?php if (empty($expresosDisponibles)): ?>
                     <div class="empty-state"><i class="bi bi-bus-front"></i>No hay expresos disponibles.</div>

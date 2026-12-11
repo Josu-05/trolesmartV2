@@ -3,7 +3,6 @@ $editando = isset($unidad);
 $u        = $unidad ?? [];
 $enViaje  = $enViaje ?? false;
 $viaje    = $viaje ?? null;
-$opcRutas = array_column($rutas, 'nombre', 'id');
 $opcEstac = array_column($estaciones, 'nombre', 'id');
 
 // "En servicio" solo aparece cuando la unidad ya está en recorrido; si no, se asigna con «Iniciar»
@@ -11,7 +10,8 @@ $estados = $enViaje
     ? ui_lista(array_merge(['En servicio'], \App\Models\UnidadModel::ESTADOS_MANUALES))
     : ui_lista(\App\Models\UnidadModel::ESTADOS_MANUALES);
 
-$bloqueo = $enViaje ? ['disabled' => true] : ['required' => true];
+$bloqueo     = $enViaje ? ['disabled' => true] : ['required' => true];
+$rutaNombre = $rutaNombre ?? '';
 ?>
 <form method="post" class="card form-card needs-validation" novalidate style="max-width: 760px"
       action="<?= base_url($editando ? 'unidades/update/' . (int) $unidad['id'] : 'unidades/store') ?>">
@@ -21,7 +21,7 @@ $bloqueo = $enViaje ? ['disabled' => true] : ['required' => true];
         <?php if ($enViaje && $viaje): ?>
             <div class="alert alert-info">
                 <i class="bi bi-geo-alt me-1"></i>
-                Esta unidad está en recorrido: pasó por <strong><?= esc($viaje['ultima']) ?></strong>
+                Esta unidad está en recorrido<?= $rutaNombre !== '' ? ' por <strong>' . esc(ruta_partes($rutaNombre)[0]) . '</strong>' : '' ?>: pasó por <strong><?= esc($viaje['ultima']) ?></strong>
                 y llega a <strong><?= esc($viaje['destino']) ?></strong> en unos <?= (int) $viaje['restante'] ?> min.
                 Su ruta y sus estaciones las calcula el sistema. Si la pasas a otro estado, el recorrido se cancela
                 y queda en la última estación por la que pasó.
@@ -50,9 +50,6 @@ $bloqueo = $enViaje ? ['disabled' => true] : ['required' => true];
             <div class="col-md-4">
                 <?= ui_select('estado', 'Estado', $estados, ui_old('estado', $u['estado'] ?? 'Disponible'), ['required' => true]) ?>
             </div>
-            <div class="col-12">
-                <?= ui_select('ruta_id', 'Ruta', $opcRutas, ui_old('ruta_id', $u['ruta_id'] ?? ''), $bloqueo, 'Selecciona una ruta') ?>
-            </div>
             <div class="col-md-6">
                 <?= ui_select('estacion_base_id', 'Estación base', $opcEstac, ui_old('estacion_base_id', $u['estacion_base_id'] ?? ''), $bloqueo, 'Selecciona una estación') ?>
             </div>
@@ -63,8 +60,8 @@ $bloqueo = $enViaje ? ['disabled' => true] : ['required' => true];
 
         <?php if (! $enViaje): ?>
             <p class="form-text mb-0">
-                La estación actual se puede cambiar mientras la unidad no esté en recorrido (por ejemplo, para dejar un expreso
-                en El Labrador o El Recreo). Al llegar a su destino, la estación final pasa a ser su base automáticamente.
+                La unidad no tiene ruta fija: la ruta se elige al salir, entre las que empiezan en la estación donde está.
+                La estación actual se puede cambiar mientras no esté en recorrido; al llegar a su destino, esa estación pasa a ser su base.
             </p>
         <?php endif; ?>
     </div>

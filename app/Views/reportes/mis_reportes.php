@@ -19,7 +19,7 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <thead>
-                    <tr><th>#</th><th>Fecha</th><th>Estación</th><th>Tipo</th><th>Descripción</th><th>Estado</th></tr>
+                    <tr><th>#</th><th>Fecha</th><th>Estación</th><th>Tipo</th><th>Sentido</th><th>Descripción</th><th>Estado</th></tr>
                 </thead>
                 <tbody>
                 <?php foreach ($reportes as $reporte): ?>
@@ -28,6 +28,7 @@
                         <td class="text-nowrap"><?= fecha_local($reporte['fecha_reporte']) ?></td>
                         <td><?= esc($reporte['estacion_nombre']) ?></td>
                         <td><?= esc($reporte['tipo']) ?></td>
+                        <td><?= badge_sentido($reporte['sentido'] ?? null) ?></td>
                         <td class="cell-wrap"><?= esc($reporte['descripcion']) ?></td>
                         <td><?= badge_reporte($reporte['estado']) ?></td>
                     </tr>

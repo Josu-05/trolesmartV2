@@ -11,6 +11,8 @@
             'placeholder' => 'C1 Norte-Sur | El Labrador - El Recreo',
         ]) ?>
 
+        <?= ui_select('sentido', 'Sentido', ui_lista(\App\Models\RutaModel::SENTIDOS), ui_old('sentido', $ruta['sentido'] ?? ''), ['required' => true], 'Selecciona el sentido') ?>
+
         <?= ui_campo('tiempo_estimado', 'Tiempo estimado (minutos)', ui_old('tiempo_estimado', $ruta['tiempo_estimado'] ?? ''), [
             'type'      => 'number',
             'required'  => true,

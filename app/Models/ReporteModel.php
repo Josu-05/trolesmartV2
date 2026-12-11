@@ -18,6 +18,12 @@ class ReporteModel extends Model
         'Otro',
     ];
 
+    /** Sentido de la estación al que se refiere el reporte. */
+    public const SENTIDOS = RutaModel::SENTIDOS;
+
+    /** Tipos de reporte que dependen de la dirección y, por tanto, exigen sentido. */
+    public const TIPOS_CON_SENTIDO = ['Congestión', 'Retraso'];
+
     protected $table      = 'reportes';
     protected $primaryKey = 'id';
 
@@ -25,6 +31,7 @@ class ReporteModel extends Model
         'usuario_id',
         'estacion_id',
         'tipo',
+        'sentido',
         'descripcion',
         'estado',
     ];

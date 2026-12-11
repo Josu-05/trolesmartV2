@@ -21,6 +21,7 @@
                 <thead>
                     <tr>
                         <th>Ruta</th>
+                        <th>Sentido</th>
                         <th>Tiempo</th>
                         <th>Estaciones</th>
                         <th>Unidades</th>
@@ -35,6 +36,7 @@
                             <strong><?= esc($codigo) ?></strong>
                             <?php if ($detalle !== ''): ?><div class="small text-muted"><?= esc($detalle) ?></div><?php endif; ?>
                         </td>
+                        <td><?= badge_sentido($ruta['sentido'] ?? null) ?></td>
                         <td><?= (int) $ruta['tiempo_estimado'] ?> min</td>
                         <td><?= (int) $ruta['total_estaciones'] ?></td>
                         <td><?= (int) $ruta['total_unidades'] ?></td>
