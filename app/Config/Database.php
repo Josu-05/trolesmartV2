@@ -196,8 +196,15 @@ class Database extends Config
             $this->defaultGroup = 'tests';
         }
 
-        $this->default['username'] = env('database.default.username', '');
-        $this->default['password'] = env('database.default.password', '');
+        $this->default['username'] = env(
+            'TIDB_USERNAME',
+            env('database.default.username', '')
+        );
+
+        $this->default['password'] = env(
+            'TIDB_PASSWORD',
+            env('database.default.password', '')
+        );
 
     }
 }
