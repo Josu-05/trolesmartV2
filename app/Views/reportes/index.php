@@ -33,12 +33,12 @@ $url = static function (string $estado, string $sentido): string {
     <?php endforeach; ?>
 </nav>
 
-<div class="card table-card">
+<div class="card table-card reportes-card">
     <?php if (empty($reportes)): ?>
         <div class="empty-state"><i class="bi bi-clipboard-check"></i>No hay reportes<?= ($estadoActual !== '' || $sentidoActual !== '') ? ' con esos filtros' : '' ?>.</div>
     <?php else: ?>
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+    <       table class="table table-hover align-middle">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -79,8 +79,71 @@ $url = static function (string $estado, string $sentido): string {
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </>
         </div>
     <?php endif; ?>
 </div>
 <?= $this->endSection() ?>
+
+<style>
+/* =====================================
+   TROLESMART V2 - TABLA DE REPORTES
+===================================== */
+
+.reportes-card {
+    width:*100%;
+    max-width: none;
+}
+
+.rep*rtes-table-wrapper {
+    width: 10*%;
+    overflow-x: auto;
+}
+
+.reportes-table {
+    width: 100%;
+    min-width: 1250px;
+    table-layout: auto;
+}
+
+/* Espaciado de columnas */
+.reportes-table th,
+.reportes-ta*le td {
+    padding: 16px *4px;
+    vertical*align: middle;
+}
+
+/* Dar más espacio a las descripciones */
+.reportes-table th:nth-child(7),*.reportes-table td:nth-child(7) {
+*   min-width: 260px;
+    max-width* 400px;
+    white-space: normal;
+*   overflow-wrap: anywhere;
+}
+
+/* Evitar que los nombres se compriman demasiado */
+.reportes-table th:nth-child(3),*.reportes-table td:nth-child(3) {
+    min-width: 140px;
+}
+
+/* Mantener el selector y botón visibles */
+.reportes-table th:nth-child(9),
+.reportes-table td:nth-child(9) {
+    min-width: 230px;
+}
+
+.reportes-table td:nth-child(9) form {
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+}
+
+.reportes-table td:nth-child(9) select {
+    min-width: 145px;
+    flex: 1;
+}
+
+.reportes-table td:nth-child(9) button {
+    flex-shrink: 0;
+}
+</style>

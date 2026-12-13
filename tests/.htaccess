@@ -1,6 +1,22 @@
-<IfModule authz_core_module>
-	Require all denied
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Eliminar barras duplicadas
+    RewriteCond %{THE_REQUEST} \s/+(.+?)//+[?\s]
+    RewriteRule ^ %1 [R=301,L]
+
+    # Si existe el archivo o directorio, permitir acceso
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Enviar las solicitudes a CodeIgniter
+    RewriteRule ^(.*)$ index.php/$1 [L,QSA]
 </IfModule>
-<IfModule !authz_core_module>
-	Deny from all
-</IfModule>
+
+# Desactivar listado de directorios
+Options -Indexes
+
+# Proteger archivos ocultos
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
