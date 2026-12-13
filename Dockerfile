@@ -36,3 +36,13 @@ RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' \
 
     # Puerto HTTP de Apache
 EXPOSE 80
+
+
+    # Permitir reglas .htaccess de CodeIgniter
+RUN printf '<Directory /var/www/html/public>\n\
+    AllowOverride All\n\
+    Require all granted\n\
+</Directory>\n' \
+    > /etc/apache2/conf-available/codeigniter.conf
+
+RUN a2enconf codeigniter
