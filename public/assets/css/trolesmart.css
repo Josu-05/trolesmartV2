@@ -252,3 +252,33 @@
 
 /* Posición de las unidades en recorrido */
 .cell-posicion { min-width: 220px; }
+
+/* =====================================
+   REPORTES - CONTENIDO ANCHO
+===================================== */
+
+.ts-content.ts-content-wide {
+    max-width: none;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Tabla de reportes */
+.ts-content-wide .reportes-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* Permitir desplazamiento horizontal */
+.ts-content-wide .reportes-table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Mantener el ancho necesario para las columnas */
+.ts-content-wide .reportes-table {
+    min-width: 1250px;
+    width: 100%;
+}

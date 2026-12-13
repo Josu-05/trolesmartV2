@@ -93,7 +93,7 @@ $menu = $esAdmin
         <strong>TroleSmart</strong>
     </header>
 
-    <main class="ts-content">
+    <main class="ts-content<?= service('uri')->getSegment(1) === 'reportes' ? ' ts-content-wide' : '' ?>">
         <?php if (session()->getFlashdata('success')): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <i class="bi bi-check-circle me-2"></i><?= esc(session()->getFlashdata('success')) ?>
