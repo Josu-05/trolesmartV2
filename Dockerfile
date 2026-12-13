@@ -22,7 +22,8 @@ RUN composer install --no-dev --optimize-autoloader
 
 RUN chmod -R 777 writable
 
-RUN a2enmod rewrite
+RUN chown -R www-data:www-data writable \
+    && chmod -R 775 writable
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 
@@ -32,3 +33,6 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
 RUN sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' \
     /etc/apache2/apache2.conf \
     /etc/apache2/conf-available/*.conf
+
+    # Puerto HTTP de Apache
+EXPOSE 80

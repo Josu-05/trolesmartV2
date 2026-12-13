@@ -1,0 +1,26 @@
+# Variables de entorno
+.env
+.env.*
+
+# Git
+.git
+.gitignore
+
+# Dependencias locales
+vendor/
+node_modules/
+
+# Archivos de desarrollo
+tests/
+README.md
+phpunit.dist.xml
+
+# Archivos temporales
+writable/cache/*
+writable/logs/*
+writable/session/*
+writable/debugbar/*
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db

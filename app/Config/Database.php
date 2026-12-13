@@ -27,13 +27,13 @@ class Database extends Config
     public array $default = [
         'DSN'      => '',
         'hostname' => 'gateway01.us-east-1.prod.aws.tidbcloud.com',
-        'username' => 'W25VrYZUErh36dr.root',
-        'password' => 'd2PqloXVdARkOcnM',
+        'username' => '',
+        'password' => '',
         'database' => 'trolesmart_v2',
         'DBDriver' => 'MySQLi',
         'DBPrefix' => '',
         'pConnect' => false,
-        'DBDebug'  => true,
+        'DBDebug'  => ENVIRONMENT !== 'production',
         'charset'  => 'utf8mb4',
         'DBCollat' => 'utf8mb4_general_ci',
         'swapPre'  => '',
@@ -41,7 +41,7 @@ class Database extends Config
         'strictOn' => false,
         'failover' => [],
         'port'     => 4000,
-        'encrypt' => [
+        'encrypt'  => [
             'ssl_ca' => ROOTPATH . 'certs/isrgrootx1.pem',
         ],
     ];
@@ -195,5 +195,9 @@ class Database extends Config
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
+
+        $this->default['username'] = env('database.default.username', '');
+        $this->default['password'] = env('database.default.password', '');
+
     }
 }
